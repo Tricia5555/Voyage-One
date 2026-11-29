@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1128";
+const BUILD = "M1129";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -19892,9 +19892,11 @@ const VO_REQUESTS_EMAIL = VO_SUGGEST_EMAIL;
 // THE REQUEST ON AN ADD-ON CARD (M1126, 29 Nov 2026, Tricia: "Client needs to put in exact date they
 // want"). Where a card's mail has `ask`, the client chooses the date and the number of guests on the
 // card, and the e-mail is written with them. The button does nothing until the date is chosen.
-function AddOnMail({ a, dark }) {
+// M1129 (Tricia): the calendar opens on the event, with its first day chosen — never on today's month.
+// Universal: the first day is ask.first, else the first day in the day picker, else the event's start.
+function AddOnMail({ a, dark, first }) {
   const m = a.mail, ask = m.ask || null;
-  const [date, setDate] = useState("");
+  const [date, setDate] = useState(() => { let d = (ask && ask.first) || first || ""; if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return ""; if (ask && ask.min && d < ask.min) d = ask.min; if (ask && ask.max && d > ask.max) d = ask.max; return d; });
   const [guests, setGuests] = useState(2);
   const [nudge, setNudge] = useState(false);
   const fg = dark ? t.paper : t.ink, soft = dark ? "#D8D2C6" : t.inkSoft;
@@ -20286,7 +20288,7 @@ function OneList({ onPick, onBack, onHome, initial }) {
                     {a.facts.map(([lab, val], j) => (<div key={j}><div style={{ fontSize: 10.5, letterSpacing: ".14em", textTransform: "uppercase", color: accent, fontWeight: 600 }}>{lab}</div><div style={{ fontSize: 14, color: fg, marginTop: 2, lineHeight: 1.45 }}>{val}</div></div>))}
                   </div> : null}
                   <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginTop: 14 }}>
-                    {mailHref ? <AddOnMail a={a} dark={dark} /> : null}
+                    {mailHref ? <AddOnMail a={a} dark={dark} first={(g.dayPicks && g.dayPicks[0] && g.dayPicks[0].date) || ev.start} /> : null}
                     {a.noAdd ? null : <button onClick={() => setAddSel((prev) => { const n = { ...prev }; if (on) delete n[a.name]; else n[a.name] = { name: a.tour || a.name, kind: a.kind || "tour", price: a.price || null }; return n; })} style={{ background: on ? t.brass : dark ? t.paper : t.pine, color: on ? t.ink : dark ? t.pine : t.paper, border: "none", borderRadius: 999, padding: "11px 20px", fontSize: 14, fontWeight: 700, letterSpacing: ".03em", cursor: "pointer" }}>{on ? "\u2713 Added to your trip" : "Add to my trip"}</button>}
                     {a.link ? <a href={brandedLink(a.link, { kind: "experience", name: a.name, city: ev.city })} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13.5, color: accent, fontWeight: 600, textDecoration: "none" }}>{a.linkLabel || "Official site"} →</a> : null}
                   </div>
