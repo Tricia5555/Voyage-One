@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1129";
+const BUILD = "M1130";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -17966,7 +17966,7 @@ const ONE_LIST = {
           about: [
             "The fair the public sees opens on Thursday. The art world's week starts on Monday. Collectors holding Art Basel's First Choice cards walk Unlimited on Monday afternoon and the galleries from Tuesday morning, two days before the doors open to everyone else.",
             "Around those days runs a private programme. In 2026 Art Basel's own included lunches honoring artists, one of them at a collector's home in Riehen; a breakfast and collection visit at a private house in Basel; a tour of the Kunstmuseum's exhibition with its director; and a country dinner at Haus zum Raben hosted by Basel collectors.",
-            "None of this is sold by Art Basel. Invitations come from the fair to its patrons, from the galleries to the collectors who buy from them, and from UBS, the fair's lead partner, to its clients. If you buy from a gallery showing at the fair, or you have a banker at UBS, ask them now; it is the surest way in. Two things can be asked for from here: Art Basel's own PREMIUM+ DISCOVERY, and a FIRST CHOICE PASS offered by Cornucopia Events, a London agent.",
+            "None of this is sold by Art Basel. Invitations come from the fair to its patrons, from the galleries to the collectors who buy from them, and from UBS, the fair's lead partner, to its clients. If you buy from a gallery showing at the fair, or you have a banker at UBS, ask them now; it is the surest way in. One thing can be asked for from here: a FIRST CHOICE PASS, offered by Cornucopia Events, a London agent.",
             "And the city joins in. Basel's museums time their major exhibitions to the week, works go up in the squares and courtyards of the Old Town, and a second fair for young galleries runs alongside.",
           ],
           addOnsStep: "Step 1 \u00b7 choose what you would love to do",
@@ -18015,13 +18015,12 @@ const ONE_LIST = {
           addOnsTitle: "Around the fair",
           addOnsIntro: "Add anything here and it arrives in your trip.",
           addOns: [
-            { name: "Premium+ Discovery", kicker: "Art Basel's own VIP programme \u00b7 by request", tour: "Premium+ Discovery", noAdd: true,
-              mail: { label: "Request Premium+ Discovery", subject: "Art Basel 2027 \u2014 Premium+ Discovery request", ask: { dateLabel: "The day you arrive in Basel", min: "2027-06-10", max: "2027-06-20" }, body: "Hello,\n\nI would like to request Art Basel's Premium+ Discovery programme for Art Basel in Basel, June 2027.\n\nGuests: [NUMBER]\nNames: [NAMES]\nArriving in Basel: [DATE]\nGalleries I buy from, if any: [OPTIONAL]\n\nPlease let me know whether it can be arranged, and the price.\n\nThank you,\n[YOUR NAME]" },
-              body: "The one way into the private week that can be asked for. In 2024 it included entry to the Vernissage on the Wednesday evening, a four-day pass with the Collectors Lounge, a VIP guided tour and private walk-throughs of the fair, visits to artists' studios and to a private collection, and an invitation to an Art Basel evening.\n\nArt Basel publishes no price and takes requests only through its own VIP team. Send your request from here and Voyage One puts it to them; the answer is Art Basel's to give.",
-              facts: [["Price", "On request"], ["2027", "To be confirmed by Art Basel"]] },
             { name: "First Choice pass", kicker: "Offered by Cornucopia Events, London \u00b7 not by Art Basel", tour: "First Choice pass", noAdd: true, mail: { to: "mini@cornucopia-events.co.uk", label: "E-mail the request to Mini Vohra", subject: "Art Basel in Basel 2027 \u2014 First Choice pass \u2014 request via Voyage One", ask: { dateLabel: "The day you want to go", min: "2027-06-14", max: "2027-06-20" }, body: "Hello Mini,\n\nI would like to request an Art Basel First Choice pass for Art Basel in Basel, June 2027.\n\nDate: [DATE]\nGuests: [NUMBER]\nName: [YOUR NAME]\n\nPlease let me know availability and the confirmed price.\n\nThank you,\n[YOUR NAME]\n\n\u2014 sent from Voyage One \u00b7 voyageoneworld.com" }, link: "https://www.cornucopia-events.co.uk/art-basel-switzerland/", linkLabel: "See it at Cornucopia Events",
               body: "First Choice is the card Art Basel gives its leading collectors, and it opens the fair two days before the public. Art Basel does not sell it. Cornucopia Events, a London hospitality company, offers one for 2027: as they list it, the preview evening, the VIP lounge and entrance, and the early VIP hours on each day of the fair.\n\nOffered by Cornucopia Events of London, and arranged and paid for with them.",
               facts: [["Price", "\u00a33,500 per person plus VAT \u00b7 sold in pairs"], ["Arranged by", "Mini Vohra \u00b7 Cornucopia Events"]] },
+            { name: "Premium+ Discovery", kicker: "Art Basel's own VIP package", noAdd: true, link: "https://www.artbasel.com/basel/buy-tickets", linkLabel: "Art Basel tickets",
+              body: "Art Basel's own package. In 2024 it included entry to the Vernissage on the Wednesday evening, a four-day pass with the Collectors Lounge, a VIP guided tour and private walk-throughs of the fair, visits to artists' studios and to a private collection, and an invitation to an Art Basel evening.\n\nIt comes from Art Basel itself, and nothing for 2027 has been published. Most guests of the private week arrive through a gallery they buy from, or through UBS.",
+              facts: [["2027", "Not yet published by Art Basel"]] },
             { name: "Unlimited Night", kicker: "Thursday evening \u00b7 ticketed", tour: "Unlimited Night",
               body: "An evening opening of the fair's most spectacular hall: Unlimited, where the galleries show works too large for a booth, from 7 pm. It is ticketed separately by Art Basel. In 2026 it fell on Thursday, June 18.",
               facts: [["When", "Thursday from 7 pm \u00b7 2026"], ["Tickets", "From Art Basel"]] },
@@ -19892,11 +19891,41 @@ const VO_REQUESTS_EMAIL = VO_SUGGEST_EMAIL;
 // THE REQUEST ON AN ADD-ON CARD (M1126, 29 Nov 2026, Tricia: "Client needs to put in exact date they
 // want"). Where a card's mail has `ask`, the client chooses the date and the number of guests on the
 // card, and the e-mail is written with them. The button does nothing until the date is chosen.
-// M1129 (Tricia): the calendar opens on the event, with its first day chosen — never on today's month.
-// Universal: the first day is ask.first, else the first day in the day picker, else the event's start.
+// M1130 (29 Nov 2026, Tricia): the box says "Select a date" and holds nothing until the client chooses.
+// Tapping it opens OUR calendar on the month of the event, with the event's first day ringed, so
+// nobody scrolls from today to June. Universal: the first day is ask.first, else the first day in the
+// day picker, else the event's start. Days outside ask.min..ask.max cannot be chosen.
+function EventDate({ value, onChange, min, max, first, warn }) {
+  const ok = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
+  const anchor = ok(value) ? value : ok(first) ? first : ok(min) ? min : new Date().toISOString().slice(0, 10);
+  const [open, setOpen] = useState(false);
+  const [ym, setYm] = useState([Number(anchor.slice(0, 4)), Number(anchor.slice(5, 7)) - 1]);
+  const [y, m] = ym, pad = (n) => String(n).padStart(2, "0");
+  const days = new Date(y, m + 1, 0).getDate(), lead = new Date(y, m, 1).getDay();
+  const cells = []; for (let i = 0; i < lead; i++) cells.push(null); for (let d = 1; d <= days; d++) cells.push(`${y}-${pad(m + 1)}-${pad(d)}`);
+  const nice = ok(value) ? new Date(value + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) : "";
+  const step = (k) => setYm(([yy, mm]) => { const n = new Date(yy, mm + k, 1); return [n.getFullYear(), n.getMonth()]; });
+  const nav = { background: "none", border: `1px solid ${t.line}`, borderRadius: 999, width: 36, height: 36, fontSize: 18, color: t.ink, cursor: "pointer", fontFamily: font.ui };
+  return (<div style={{ position: "relative" }}>
+    <button type="button" onClick={() => { if (!open) setYm([Number(anchor.slice(0, 4)), Number(anchor.slice(5, 7)) - 1]); setOpen(!open); }} style={{ fontSize: 16, fontFamily: font.ui, padding: "10px 14px", minWidth: 230, textAlign: "left", borderRadius: 10, border: `1.5px solid ${warn ? "#B0563A" : t.line}`, background: "#fff", color: nice ? t.ink : t.inkFaint, cursor: "pointer" }}>{nice || "Select a date"}</button>
+    {open ? (<div style={{ marginTop: 8, background: "#fff", border: `1px solid ${t.line}`, borderRadius: 14, padding: 14, width: 308, maxWidth: "100%", boxShadow: "0 8px 24px rgba(0,0,0,.14)", color: t.ink }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+        <button type="button" aria-label="Previous month" onClick={() => step(-1)} style={nav}>{"\u2039"}</button>
+        <div style={{ fontFamily: font.display, fontSize: 20 }}>{new Date(y, m, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" })}</div>
+        <button type="button" aria-label="Next month" onClick={() => step(1)} style={nav}>{"\u203a"}</button>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 3, textAlign: "center" }}>
+        {["S", "M", "T", "W", "T", "F", "S"].map((w, i) => <div key={"w" + i} style={{ fontSize: 11, color: t.inkFaint, fontWeight: 600, padding: "4px 0" }}>{w}</div>)}
+        {cells.map((d, i) => { if (!d) return <div key={"e" + i} />; const off = (min && d < min) || (max && d > max), sel = d === value, isFirst = d === first;
+          return <button key={d} type="button" disabled={off} aria-label={d} onClick={() => { onChange(d); setOpen(false); }} style={{ height: 38, borderRadius: 999, fontSize: 15, fontFamily: font.ui, fontWeight: sel || isFirst ? 700 : 400, cursor: off ? "default" : "pointer", background: sel ? t.pine : "none", color: sel ? t.paper : off ? "#C9C4BA" : t.ink, border: isFirst && !sel ? `2px solid ${t.brass}` : "2px solid transparent" }}>{Number(d.slice(8))}</button>; })}
+      </div>
+      {ok(first) ? <div style={{ fontSize: 12, color: t.inkSoft, marginTop: 8, display: "flex", alignItems: "center", gap: 7 }}><span style={{ width: 14, height: 14, borderRadius: 999, border: `2px solid ${t.brass}`, display: "inline-block" }} />First day of the event</div> : null}
+    </div>) : null}
+  </div>);
+}
 function AddOnMail({ a, dark, first }) {
   const m = a.mail, ask = m.ask || null;
-  const [date, setDate] = useState(() => { let d = (ask && ask.first) || first || ""; if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return ""; if (ask && ask.min && d < ask.min) d = ask.min; if (ask && ask.max && d > ask.max) d = ask.max; return d; });
+  const [date, setDate] = useState("");
   const [guests, setGuests] = useState(2);
   const [nudge, setNudge] = useState(false);
   const fg = dark ? t.paper : t.ink, soft = dark ? "#D8D2C6" : t.inkSoft;
@@ -19908,7 +19937,7 @@ function AddOnMail({ a, dark, first }) {
   const lab = { display: "block", fontSize: 11, letterSpacing: ".14em", textTransform: "uppercase", color: soft, fontWeight: 600, marginBottom: 4 };
   return (<div style={{ flex: "1 1 100%" }}>
     <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "flex-end", marginBottom: 12 }}>
-      <label><span style={lab}>{ask.dateLabel || "The date you want"}</span><input type="date" value={date} min={ask.min || undefined} max={ask.max || undefined} onChange={(e) => { setDate(e.target.value); setNudge(false); }} style={field} /></label>
+      <div><span style={lab}>{ask.dateLabel || "The date you want"}</span><EventDate value={date} onChange={(d) => { setDate(d); setNudge(false); }} min={ask.min} max={ask.max} first={ask.first || first} warn={nudge && !date} /></div>
       <label><span style={lab}>Guests</span><select value={guests} onChange={(e) => setGuests(Number(e.target.value))} style={field}>{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
     </div>
     {date ? <a href={voMail(m.to || VO_REQUESTS_EMAIL, m.subject, body, true)} style={btn}>{m.label || "E-mail the request"}</a>
