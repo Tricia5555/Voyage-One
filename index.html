@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1127";
+const BUILD = "M1128";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -14707,14 +14707,17 @@ function useLiveFlights(from, to, date, cabin, stops, when) {
           setState({ loading: false, offers, tried: true, meta });
           return;
         }
-        // Empty or failed: ask once more before saying anything — airline systems are slow to wake.
-        if (round === 0) { timer = setTimeout(() => ask(1), 1500); return; }
+        // Empty or failed: ask again before saying anything — airline systems are slow to wake.
+        // M1128 (29 Nov 2026): TWICE more, not once. New York to Zurich in Business came back with
+        // nothing on Tricia's iPad while the same request, loaded by hand minutes later, returned 77
+        // fares with SWISS nonstop first. The second wait is longer so a slow airline has time.
+        if (round < 2) { timer = setTimeout(() => ask(round + 1), round === 0 ? 1500 : 4000); return; }
         const failed = !(j && j.ok);
         setState({ loading: false, offers: null, tried: true, meta: failed ? { failed: true, reason: (j && j.reason) || "no-answer" } : { totalFound: 0, cabinsFound: j.cabinsFound } });
       })
       .catch(() => {
         if (dead) return;
-        if (round === 0) { timer = setTimeout(() => ask(1), 1500); return; }
+        if (round < 2) { timer = setTimeout(() => ask(round + 1), round === 0 ? 1500 : 4000); return; }
         setState({ loading: false, offers: null, tried: true, meta: { failed: true, reason: "connection" } });
       });
     ask(0);
