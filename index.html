@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1130";
+const BUILD = "M1133";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -16090,10 +16090,12 @@ function VoyageOne() {
     const iso = (dt) => dt.toISOString().slice(0, 10);
     const arriveDaysBefore = Number.isFinite(ev.arriveDaysBefore) ? ev.arriveDaysBefore : 1;
     const evDates = (ev.aecDays || []).map((d) => d.date).filter(Boolean).sort();
+    // M1133: a day chosen for an add-on counts too — the trip stretches to hold everything chosen.
+    const spanDates = evDates.concat((ev.addOns || []).map((a) => a && a.date).filter(Boolean)).sort();
     let depart = ev.start || "", ret = ev.end || "", nights = ev.nights || 3;
     if (evDates.length) {
-      depart = iso(addDays(new Date(evDates[0] + "T00:00:00"), -(arriveDaysBefore + 1)));
-      ret = iso(addDays(new Date(evDates[evDates.length - 1] + "T00:00:00"), 1));
+      depart = iso(addDays(new Date(spanDates[0] + "T00:00:00"), -(arriveDaysBefore + 1)));
+      ret = iso(addDays(new Date(spanDates[spanDates.length - 1] + "T00:00:00"), 1));
       nights = Math.max(1, Math.round((new Date(ret + "T00:00:00") - new Date(depart + "T00:00:00")) / 86400000) - 1);
       // A PICKED DAY SETS WHERE THE TRIP SITS, NOT HOW LONG IT LASTS. Choosing one evening out
       // of a week was shrinking the week to it — two nights for Wimbledon, Cannes, Ascot and the
@@ -16108,9 +16110,9 @@ function VoyageOne() {
     // A chosen costume house becomes a dated line the day before the first event day — the fitting.
     const seedKind = (ev.aecDays || []).length ? ((ev.guide && ev.guide.seedAs) || ev.seedAs || "sports") : "sports";
     const seededDines = seedKind === "dine" ? (ev.aecDays || []).map((d) => ({ name: d.tierName || d.label, level: "Destination", date: d.date, price: null })) : [];
-    const seededTours = ((ev.costume && evDates.length) ? [{ name: "Costume fitting · " + ev.costume.name, price: null, date: iso(addDays(new Date(evDates[0] + "T00:00:00"), -1)) }] : [])
+    const seededTours = ((ev.costume && evDates.length) ? [{ name: "Costume fitting · " + ev.costume.name, price: null, date: iso(addDays(new Date(evDates[0] + "T00:00:00"), -1)), fromPage: true }] : [])
       // M1055: the add-ons chosen on the experience page arrive as days out, ready to be dated.
-      .concat((ev.addOns || []).filter((a) => a && a.kind !== "dine").map((a) => ({ name: a.name, price: null, date: "" })));   // prices on the page are in the venue's currency; the trip total is in dollars, so none is carried
+      .concat((ev.addOns || []).filter((a) => a && a.kind !== "dine").map((a) => ({ name: a.name, price: null, date: a.date || "", fromPage: true })));   // prices on the page are in the venue's currency; the trip total is in dollars, so none is carried
     // M1055: THE TABLES CHOSEN ON AN EXPERIENCE PAGE NOW REACH THE TRIP. The page's own shortlist
     // (Cannes, the Palio, Art Basel\u2026) was shown in "Your package so far" and then dropped at
     // Plan this trip. Universal: every experience with a dine list.
@@ -16823,10 +16825,10 @@ const ONE_LIST = {
         addOnsTitle: "Race night · Sunday June 6",
         addOnsIntro: "Two parties after the chequered flag. Add one and it arrives in your trip.",
         addOns: [
-          { name: "TAG Heuer Grand Prix Yacht Party", kicker: "Sunday June 6, 2027 \u00b7 aboard Bougainville, Port of Monaco", tour: "TAG Heuer Grand Prix Yacht Party", mail: { to: "mini@cornucopia-events.co.uk", label: "E-mail the request to Mini Vohra", subject: "TAG Heuer Grand Prix Yacht Party, Monaco 2027 \u2014 request via Voyage One", body: "Hello Mini,\n\nI would like to request places at the TAG Heuer Grand Prix Yacht Party in Monaco on Sunday June 6, 2027.\n\nGuests: [NUMBER]\nName: [YOUR NAME]\n\nPlease let me know availability and the confirmed price.\n\nThank you,\n[YOUR NAME]\n\n\u2014 sent from Voyage One \u00b7 voyageoneworld.com" }, link: "https://www.cornucopia-events.co.uk/tag-heur-f1-monaco-grand-prix-yacht-party/", linkLabel: "See it at Cornucopia Events",
+          { name: "TAG Heuer Grand Prix Yacht Party", date: "2027-06-06", kicker: "Sunday June 6, 2027 \u00b7 aboard Bougainville, Port of Monaco", tour: "TAG Heuer Grand Prix Yacht Party", mail: { to: "mini@cornucopia-events.co.uk", label: "E-mail the request to Mini Vohra", subject: "TAG Heuer Grand Prix Yacht Party, Monaco 2027 \u2014 request via Voyage One", body: "Hello Mini,\n\nI would like to request places at the TAG Heuer Grand Prix Yacht Party in Monaco on Sunday June 6, 2027.\n\nGuests: [NUMBER]\nName: [YOUR NAME]\n\nPlease let me know availability and the confirmed price.\n\nThank you,\n[YOUR NAME]\n\n\u2014 sent from Voyage One \u00b7 voyageoneworld.com" }, link: "https://www.cornucopia-events.co.uk/tag-heur-f1-monaco-grand-prix-yacht-party/", linkLabel: "See it at Cornucopia Events",
             body: "Race night aboard Bougainville, the watchmaker's yacht in the Port of Monaco, among guests from sport, fashion and entertainment. A cocktail reception and red carpet from 7:30 pm, and dinner from 8:30. Dress is Riviera chic: summer evening wear.\n\nOffered by Cornucopia Events of London, and arranged and paid for with them.",
             facts: [["Price", "\u00a34,999 per person plus VAT"], ["Arranged by", "Mini Vohra \u00b7 Cornucopia Events"]] },
-          { name: "Heavensake Grand Prix Party", kicker: "Sunday June 6, 2027 \u00b7 Monaco", tour: "Heavensake Grand Prix Party", mail: { to: "mini@cornucopia-events.co.uk", label: "E-mail the request to Mini Vohra", subject: "Heavensake Grand Prix Party, Monaco 2027 \u2014 request via Voyage One", body: "Hello Mini,\n\nI would like to request places at the Heavensake Grand Prix Party in Monaco on Sunday June 6, 2027.\n\nGuests: [NUMBER]\nName: [YOUR NAME]\n\nPlease let me know availability and the confirmed price.\n\nThank you,\n[YOUR NAME]\n\n\u2014 sent from Voyage One \u00b7 voyageoneworld.com" }, link: "https://www.cornucopia-events.co.uk/heavensake-monaco-grand-prix-party/", linkLabel: "See it at Cornucopia Events",
+          { name: "Heavensake Grand Prix Party", date: "2027-06-06", kicker: "Sunday June 6, 2027 \u00b7 Monaco", tour: "Heavensake Grand Prix Party", mail: { to: "mini@cornucopia-events.co.uk", label: "E-mail the request to Mini Vohra", subject: "Heavensake Grand Prix Party, Monaco 2027 \u2014 request via Voyage One", body: "Hello Mini,\n\nI would like to request places at the Heavensake Grand Prix Party in Monaco on Sunday June 6, 2027.\n\nGuests: [NUMBER]\nName: [YOUR NAME]\n\nPlease let me know availability and the confirmed price.\n\nThank you,\n[YOUR NAME]\n\n\u2014 sent from Voyage One \u00b7 voyageoneworld.com" }, link: "https://www.cornucopia-events.co.uk/heavensake-monaco-grand-prix-party/", linkLabel: "See it at Cornucopia Events",
             body: "The sake house's race-night party in the heart of the principality, with a guest list drawn from sport, fashion and entertainment. Cocktails and a red carpet from 7:30 pm, and dinner from 8:30. Dress is Riviera chic: summer evening wear.\n\nOffered by Cornucopia Events of London, and arranged and paid for with them.",
             facts: [["Price", "\u00a34,999 per person plus VAT"], ["Arranged by", "Mini Vohra \u00b7 Cornucopia Events"]] },
         ],
@@ -17962,7 +17964,7 @@ const ONE_LIST = {
           // then the base and the hotel. Ticket prices are said once, small.
           flow: "steps",
           addOnsFirst: true,
-          aboutTitle: "The private week",
+          aboutTitle: "The preview days \u00b7 Monday to Wednesday",
           about: [
             "The fair the public sees opens on Thursday. The art world's week starts on Monday. Collectors holding Art Basel's First Choice cards walk Unlimited on Monday afternoon and the galleries from Tuesday morning, two days before the doors open to everyone else.",
             "Around those days runs a private programme. In 2026 Art Basel's own included lunches honoring artists, one of them at a collector's home in Riehen; a breakfast and collection visit at a private house in Basel; a tour of the Kunstmuseum's exhibition with its director; and a country dinner at Haus zum Raben hosted by Basel collectors.",
@@ -18014,29 +18016,31 @@ const ONE_LIST = {
           ],
           addOnsTitle: "Around the fair",
           addOnsIntro: "Add anything here and it arrives in your trip.",
+          addOnDays: ["2027-06-14", "2027-06-20"],
+          addOnsRemind: { date: "2027-03-15", label: "Remind me on March 15 to book these", title: "Art Basel in Basel \u2014 book the museums and tours for June", text: "One reminder for everything you added that cannot be booked yet. It goes into your calendar for March 15, 2027, with the booking links." },
           addOns: [
             { name: "First Choice pass", kicker: "Offered by Cornucopia Events, London \u00b7 not by Art Basel", tour: "First Choice pass", noAdd: true, mail: { to: "mini@cornucopia-events.co.uk", label: "E-mail the request to Mini Vohra", subject: "Art Basel in Basel 2027 \u2014 First Choice pass \u2014 request via Voyage One", ask: { dateLabel: "The day you want to go", min: "2027-06-14", max: "2027-06-20" }, body: "Hello Mini,\n\nI would like to request an Art Basel First Choice pass for Art Basel in Basel, June 2027.\n\nDate: [DATE]\nGuests: [NUMBER]\nName: [YOUR NAME]\n\nPlease let me know availability and the confirmed price.\n\nThank you,\n[YOUR NAME]\n\n\u2014 sent from Voyage One \u00b7 voyageoneworld.com" }, link: "https://www.cornucopia-events.co.uk/art-basel-switzerland/", linkLabel: "See it at Cornucopia Events",
               body: "First Choice is the card Art Basel gives its leading collectors, and it opens the fair two days before the public. Art Basel does not sell it. Cornucopia Events, a London hospitality company, offers one for 2027: as they list it, the preview evening, the VIP lounge and entrance, and the early VIP hours on each day of the fair.\n\nOffered by Cornucopia Events of London, and arranged and paid for with them.",
               facts: [["Price", "\u00a33,500 per person plus VAT \u00b7 sold in pairs"], ["Arranged by", "Mini Vohra \u00b7 Cornucopia Events"]] },
             { name: "Premium+ Discovery", kicker: "Art Basel's own VIP package", noAdd: true, link: "https://www.artbasel.com/basel/buy-tickets", linkLabel: "Art Basel tickets",
-              body: "Art Basel's own package. In 2024 it included entry to the Vernissage on the Wednesday evening, a four-day pass with the Collectors Lounge, a VIP guided tour and private walk-throughs of the fair, visits to artists' studios and to a private collection, and an invitation to an Art Basel evening.\n\nIt comes from Art Basel itself, and nothing for 2027 has been published. Most guests of the private week arrive through a gallery they buy from, or through UBS.",
+              body: "Art Basel's own package. In 2024 it included entry to the Vernissage on the Wednesday evening, a four-day pass with the Collectors Lounge, a VIP guided tour and private walk-throughs of the fair, visits to artists' studios and to a private collection, and an invitation to an Art Basel evening.\n\nIt comes from Art Basel itself, and nothing for 2027 has been published. Most people at the preview days, the Monday to Wednesday before the public opening that same week, are invited by a gallery they buy from, or by UBS.",
               facts: [["2027", "Not yet published by Art Basel"]] },
-            { name: "Unlimited Night", kicker: "Thursday evening \u00b7 ticketed", tour: "Unlimited Night",
+            { name: "Unlimited Night", kicker: "Thursday evening \u00b7 ticketed", tour: "Unlimited Night", date: "2027-06-17",
               body: "An evening opening of the fair's most spectacular hall: Unlimited, where the galleries show works too large for a booth, from 7 pm. It is ticketed separately by Art Basel. In 2026 it fell on Thursday, June 18.",
               facts: [["When", "Thursday from 7 pm \u00b7 2026"], ["Tickets", "From Art Basel"]] },
-            { name: "The Saturday night", kicker: "2026 \u00b7 Messe Basel, then Nordstern", tour: "The Saturday night",
+            { name: "The Saturday night", kicker: "2026 \u00b7 Messe Basel, then Nordstern", tour: "The Saturday night", date: "2027-06-19",
               body: "In 2026 the fair's last Saturday ended with Warehouse Artefacts: an evening in Hall 1.1 from 6 pm by Thomas Bangalter, Julian Charri\u00e8re and Rampa, produced by the club Nordstern with Art Basel and the Fondation Beyeler, and an after-party at Nordstern until 6 am. It was ticketed. Whether 2027 has its equivalent has not been announced.",
               facts: [["When", "Saturday from 6 pm \u00b7 2026"], ["Tickets", "Sold separately"]] },
-            { name: "Unlimited", tour: "Unlimited", compact: true, groupTitle: "Also on, all week", line: "The hall of works too large for a booth. Included in your fair ticket; give it an afternoon." },
+            { name: "Unlimited", tour: "Unlimited", compact: true, groupTitle: "Also on, all week", groupNote: "The museums and tours here do not sell June dates yet. Add the ones you would like, then set one reminder to book them in mid-March.", line: "The hall of works too large for a booth. Included in your fair ticket; give it an afternoon." },
             { name: "Parcours", tour: "Parcours", compact: true, link: "https://www.artbasel.com/basel/parcours", linkLabel: "Parcours", line: "Works installed in the squares, churches and courtyards of the Old Town. Free." },
             { name: "Fondation Beyeler", tour: "Fondation Beyeler", compact: true, price: 30, link: "https://www.fondationbeyeler.ch/en/visit/tickets", linkLabel: "Timed tickets", line: "The one museum to see: Renzo Piano's pavilion in a park, 20 minutes by tram. Go first thing." },
             { name: "Vitra Campus", tour: "Vitra Campus", compact: true, link: "https://vitra.com/en-fr/campus/visit", linkLabel: "Plan your visit", line: "Gehry, Hadid, Ando and Herzog & de Meuron on one campus, fifteen minutes across the German border." },
             { name: "Liste Art Fair Basel", tour: "Liste Art Fair Basel", compact: true, link: "https://www.myswitzerland.com/en/experiences/events/liste-art-fair-basel/", linkLabel: "About Liste", line: "The fair for the youngest galleries, alongside the main fair at Messe Basel." },
-            { name: "Basel Social Club", tour: "Basel Social Club", compact: true, line: "Free and open late, in a building announced shortly before it opens." },
+            { name: "Basel Social Club", tour: "Basel Social Club", compact: true, line: "Free and open late. It takes over a different building each year and names it in the spring; add it and look up the address then." },
             { name: "Kunstmuseum Basel", tour: "Kunstmuseum Basel", compact: true, price: 39, link: "https://kunstmuseumbasel.ch/en/visit/ticketsprices", linkLabel: "Tickets", line: "One of the oldest public collections in the world: Holbein to Picasso, in the Old Town." },
             { name: "Museum Tinguely", tour: "Museum Tinguely", compact: true, link: "https://www.tinguely.ch/en/information/admission/tickets.html", linkLabel: "Tickets", line: "Jean Tinguely's whirring machine sculptures, in Mario Botta's building on the Rhine." },
             { name: "Kunsthalle Basel", tour: "Kunsthalle Basel", compact: true, link: "https://www.kunsthallebasel.ch/en/", linkLabel: "Visit", line: "Contemporary art since 1872, with a good bar-restaurant on its terrace." },
-            { name: "The Rhine, the Basel way", tour: "The Rhine, the Basel way", compact: true, line: "An evening drink on the river steps in Kleinbasel, where the city floats past." },
+            { name: "The Rhine, the Basel way", tour: "The Rhine, the Basel way", compact: true, line: "Not an event: on any warm evening Basel takes a drink to the river steps in Kleinbasel and watches the city float past." },
           ],
           dineTitle: "Tables to book",
           dineNote: "Basel is small and fair week fills it: reserve the tables you care about when you reserve the hotel. Tap any to add it to your trip.",
@@ -20293,6 +20297,23 @@ function OneList({ onPick, onBack, onHome, initial }) {
                   </button>); })}
               </div>
             </div>) : null;
+    // M1133 (30 Nov 2026, Tricia): "Every choice should be part of our total trip plan — even free
+    // things." Adding anything on an experience page now asks WHICH DAY, there and then, and the
+    // day travels with it into the trip and onto the itinerary. Universal: every experience with
+    // add-ons. The days offered are the event's own (its start to its end, its day picker, and any
+    // addOnDays the guide names); an add-on with a fixed date carries it and asks nothing.
+    const okDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
+    const addWin = (() => { const ds = [ev.start, ev.end].concat(((g && g.dayPicks) || []).map((d) => d.date)).concat((g && g.addOnDays) || []).filter(okDay).sort(); if (!ds.length) return []; const out = []; let d = new Date(ds[0] + "T12:00:00"); const end = new Date(ds[ds.length - 1] + "T12:00:00"); while (d <= end && out.length < 16) { out.push(d.toISOString().slice(0, 10)); d = new Date(d.getTime() + 86400000); } return out; })();
+    const niceDay = (d, long) => new Date(d + "T12:00:00").toLocaleDateString("en-US", long ? { weekday: "long", month: "long", day: "numeric" } : { weekday: "short", month: "short", day: "numeric" });
+    const toggleAdd = (a) => setAddSel((prev) => { const n = { ...prev }; if (n[a.name]) delete n[a.name]; else n[a.name] = { name: a.tour || a.name, kind: a.kind || "tour", price: a.price || null, date: okDay(a.date) ? a.date : "" }; return n; });
+    const addDay = (a, dark) => { const s = addSel[a.name]; if (!s) return null;
+      const soft = dark ? "#D8D2C6" : t.inkSoft;
+      if (okDay(a.date)) return <div style={{ fontSize: 13.5, color: dark ? t.brassLight : t.pine, fontWeight: 600, marginTop: 10 }}>{"\u2713"} On your itinerary for {niceDay(a.date, true)}</div>;
+      if (!addWin.length) return <div style={{ fontSize: 13.5, color: soft, marginTop: 10 }}>You choose the day when you build the trip.</div>;
+      return (<div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", marginTop: 10 }}>
+        <span style={{ fontSize: 12, letterSpacing: ".12em", textTransform: "uppercase", fontWeight: 700, color: s.date ? (dark ? t.brassLight : t.pine) : (dark ? "#F2C9B8" : "#B0563A"), marginRight: 4 }}>{s.date ? "\u2713 On your itinerary" : "Which day?"}</span>
+        {addWin.map((d) => { const sel = s.date === d; return <button key={d} type="button" onClick={() => setAddSel((prev) => (prev[a.name] ? { ...prev, [a.name]: { ...prev[a.name], date: sel ? "" : d } } : prev))} style={{ padding: "7px 12px", borderRadius: 999, fontSize: 13, fontFamily: font.ui, cursor: "pointer", border: `1.5px solid ${sel ? t.brass : (dark ? "rgba(255,255,255,.45)" : t.line)}`, background: sel ? t.brass : (dark ? "transparent" : t.white), color: sel ? t.ink : (dark ? t.paper : t.ink), fontWeight: sel ? 700 : 500 }}>{niceDay(d)}</button>; })}
+      </div>); };
     const addOnsSec = g && g.addOns && g.addOns.length ? (<div>
             {secHead(g.addOnsTitle || "Around the event")}
             {g.addOnsStep ? <div style={secTitle}>{g.addOnsStep}</div> : null}
@@ -20302,10 +20323,12 @@ function OneList({ onPick, onBack, onHome, initial }) {
                 // M1105 (21 Nov 2026): compact — one line and an Add button, for the things that need no selling.
                 if (a.compact) return (<div key={k}>
                   {a.groupTitle ? <div style={{ fontSize: 11.5, letterSpacing: ".16em", textTransform: "uppercase", color: t.brass, fontWeight: 600, margin: "14px 0 10px" }}>{a.groupTitle}</div> : null}
+                  {a.groupNote ? <div style={{ fontSize: 14.5, color: t.ink, lineHeight: 1.55, margin: "-2px 0 12px" }}>{a.groupNote}</div> : null}
                   <div style={{ display: "flex", gap: 14, alignItems: "center", justifyContent: "space-between", background: t.white, border: `${on ? 2 : 1}px solid ${on ? t.brass : t.line}`, borderRadius: 12, padding: "12px 16px" }}>
                     <span style={{ minWidth: 0 }}><span style={{ fontFamily: font.display, fontSize: 18.5, color: t.ink }}>{a.name}</span><span style={{ display: "block", fontSize: 13.5, color: t.inkSoft, lineHeight: 1.5, marginTop: 2 }}>{a.line}{a.link ? <> <a href={brandedLink(a.link, { kind: "experience", name: a.name, city: ev.city })} target="_blank" rel="noopener noreferrer" style={{ color: t.brass, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>{a.linkLabel || "Site"} →</a></> : null}</span></span>
-                    <button onClick={() => setAddSel((prev) => { const n = { ...prev }; if (on) delete n[a.name]; else n[a.name] = { name: a.tour || a.name, kind: a.kind || "tour", price: a.price || null }; return n; })} style={{ background: on ? t.brass : "none", color: on ? t.ink : t.pine, border: `1.5px solid ${on ? t.brass : t.pine}`, borderRadius: 999, padding: "8px 16px", fontSize: 13, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>{on ? "\u2713 Added" : "Add"}</button>
+                    <button onClick={() => toggleAdd(a)} style={{ background: on ? t.brass : "none", color: on ? t.ink : t.pine, border: `1.5px solid ${on ? t.brass : t.pine}`, borderRadius: 999, padding: "8px 16px", fontSize: 13, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>{on ? "\u2713 Added" : "Add"}</button>
                   </div>
+                  {on ? <div style={{ padding: "0 4px 6px" }}>{addDay(a, false)}</div> : null}
                 </div>);
                 const mailHref = !!a.mail;
                 return (
@@ -20318,11 +20341,20 @@ function OneList({ onPick, onBack, onHome, initial }) {
                   </div> : null}
                   <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginTop: 14 }}>
                     {mailHref ? <AddOnMail a={a} dark={dark} first={(g.dayPicks && g.dayPicks[0] && g.dayPicks[0].date) || ev.start} /> : null}
-                    {a.noAdd ? null : <button onClick={() => setAddSel((prev) => { const n = { ...prev }; if (on) delete n[a.name]; else n[a.name] = { name: a.tour || a.name, kind: a.kind || "tour", price: a.price || null }; return n; })} style={{ background: on ? t.brass : dark ? t.paper : t.pine, color: on ? t.ink : dark ? t.pine : t.paper, border: "none", borderRadius: 999, padding: "11px 20px", fontSize: 14, fontWeight: 700, letterSpacing: ".03em", cursor: "pointer" }}>{on ? "\u2713 Added to your trip" : "Add to my trip"}</button>}
+                    {a.noAdd ? null : <button onClick={() => toggleAdd(a)} style={{ background: on ? t.brass : dark ? t.paper : t.pine, color: on ? t.ink : dark ? t.pine : t.paper, border: "none", borderRadius: 999, padding: "11px 20px", fontSize: 14, fontWeight: 700, letterSpacing: ".03em", cursor: "pointer" }}>{on ? "\u2713 Added to your trip" : "Add to my trip"}</button>}
                     {a.link ? <a href={brandedLink(a.link, { kind: "experience", name: a.name, city: ev.city })} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13.5, color: accent, fontWeight: 600, textDecoration: "none" }}>{a.linkLabel || "Official site"} →</a> : null}
                   </div>
+                  {on ? addDay(a, dark) : null}
                 </div>); })}
             </div>
+            {/* M1131 (29 Nov 2026, Tricia): things that cannot be booked this far ahead. One reminder, on the
+                day booking is worth trying, listing what the client added (or everything with a booking
+                link, if nothing is added yet) with its link. */}
+            {g.addOnsRemind ? (() => { const withLink = g.addOns.filter((a) => a.compact && a.link); const mine = withLink.filter((a) => addSel[a.name]); const use = mine.length ? mine : withLink;
+              return (<div className="vo-noprint" style={{ marginTop: 14, background: t.card, borderLeft: `3px solid ${t.brass}`, borderRadius: 12, padding: "14px 16px" }}>
+                <div style={{ fontSize: 14.5, color: t.ink, lineHeight: 1.55, marginBottom: 10 }}>{g.addOnsRemind.text}</div>
+                <CalendarButton label={g.addOnsRemind.label} filename="voyage-one-book-these.ics" event={{ title: g.addOnsRemind.title, date: g.addOnsRemind.date, notes: use.map((a) => `${a.name}: ${a.link}`).join("\n") + "\n\nA Voyage One reminder." }} />
+              </div>); })() : null}
           </div>) : null;
     // M1099 (20 Nov 2026): the tickets section and the plan button are named pieces, so a guide
     // marked flow: "steps" can run days → dress → hotel → build, with the reading after.
@@ -20344,7 +20376,7 @@ function OneList({ onPick, onBack, onHome, initial }) {
             {selDayLabels.length ? <div style={{ fontSize: 14.5, color: t.ink, marginBottom: 6 }}><span style={{ color: t.inkFaint }}>{L.recapLabel}{selDayLabels.length > 1 ? "s" : ""} · </span><strong>{selDayLabels.join(", ")}</strong></div> : null}
             {costumePick ? <div style={{ fontSize: 14.5, color: t.ink, marginBottom: (stayPick || Object.keys(dineSel).length) ? 6 : 0 }}><span style={{ color: t.inkFaint }}>Costume · </span><strong>{costumePick.name}</strong></div> : null}
             {stayPick ? <div style={{ fontSize: 14.5, color: t.ink, marginBottom: Object.keys(dineSel).length ? 6 : 0 }}><span style={{ color: t.inkFaint }}>Hotel · </span><strong>{stayPick.name}</strong></div> : null}
-            {Object.keys(addSel).length ? <div style={{ fontSize: 14.5, color: t.ink, marginBottom: Object.keys(dineSel).length ? 6 : 0 }}><span style={{ color: t.inkFaint }}>Also · </span><strong>{Object.keys(addSel).join(" · ")}</strong></div> : null}
+            {Object.keys(addSel).length ? <div style={{ fontSize: 14.5, color: t.ink, marginBottom: Object.keys(dineSel).length ? 6 : 0 }}><span style={{ color: t.inkFaint }}>Also · </span><strong>{Object.keys(addSel).map((n) => n + (addSel[n].date ? " (" + niceDay(addSel[n].date) + ")" : addWin.length ? " (day to choose)" : "")).join(" · ")}</strong></div> : null}
             {Object.keys(dineSel).length ? <div style={{ fontSize: 14.5, color: t.ink }}><span style={{ color: t.inkFaint }}>Table{Object.keys(dineSel).length > 1 ? "s" : ""} · </span><strong>{Object.keys(dineSel).join(", ")}</strong></div> : null}
           </div>) : null}
           <button onClick={() => ready && onPick(planEv)} disabled={!ready} style={{ background: ready ? t.pine : t.mist, color: ready ? t.paper : t.inkFaint, border: "none", borderRadius: 999, padding: "15px 36px", fontSize: 16, fontWeight: 500, cursor: ready ? "pointer" : "default" }}>Plan this trip →</button>
@@ -24142,6 +24174,13 @@ function HotelPicker({ city, nights, pick, upd, fromExperience, eventStay, event
   const cmpHas = (s) => cmp.some((x) => dnrm(x.name) === dnrm(s.name));
   const cmpToggle = (s) => setCmp((cur) => (cur.some((x) => dnrm(x.name) === dnrm(s.name)) ? cur.filter((x) => dnrm(x.name) !== dnrm(s.name)) : cur.length >= 3 ? cur : cur.concat([s])));
   const stayOf = (s) => ({ level: tierOf(s.name), name: s.name, nightly: s.rate || null, band: s.area || null, estimated: true, id: null, contact: s.contact || null, site: s.contact && s.contact.web ? "https://" + s.contact.web.replace(/^https?:\/\//, "") : null });
+  // M1132 (29 Nov 2026, Tricia): the comparing bar shows above the list AND below it — whoever is
+  // ticking hotels is looking down the list, and should not have to go back up to find the button.
+  const cmpBar = (bottom) => cmp.length ? (<div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", margin: bottom ? "14px 0 0" : "0 0 12px", padding: "11px 14px", background: t.mist, border: `1px solid ${t.pineSoft}`, borderRadius: 12 }}>
+      <div style={{ fontSize: 13, color: t.ink, lineHeight: 1.45, flex: "1 1 220px", minWidth: 0 }}><strong>Comparing:</strong> {cmp.map((x) => x.name).join(" \u00b7 ")}{cmp.length < 2 ? <span style={{ color: t.inkSoft }}> {"\u2014"} add one or two more</span> : null}</div>
+      <button type="button" disabled={cmp.length < 2} onClick={() => setCmpOpen(true)} style={{ background: cmp.length < 2 ? t.line : t.pine, color: cmp.length < 2 ? t.inkFaint : t.paper, border: "none", fontFamily: font.ui, fontSize: 13.5, fontWeight: 700, letterSpacing: ".04em", padding: "10px 18px", borderRadius: 999, cursor: cmp.length < 2 ? "default" : "pointer" }}>Compare side by side</button>
+      <button type="button" onClick={() => setCmp([])} style={{ background: "none", border: `1px solid ${t.line}`, borderRadius: 999, padding: "9px 14px", fontSize: 12.5, color: t.ink, fontFamily: font.ui, cursor: "pointer" }}>Clear</button>
+    </div>) : null;
   // Best is not a fallback bucket, it is a tier for towns whose ceiling is genuinely below
   // five-star — Birmingham, Alabama, where a good four-star is the right answer. Where the
   // city HAS something better, offering Best alongside it is noise. So it is only on the
@@ -24192,11 +24231,7 @@ function HotelPicker({ city, nights, pick, upd, fromExperience, eventStay, event
       {collapsed && <button onClick={() => setOpenList(true)} style={{ background: "none", border: `1px solid ${t.line}`, borderRadius: 999, padding: "8px 15px", color: t.ink, fontSize: 13 }}>Change hotel</button>}
       <span style={{ marginLeft: "auto" }}><LiveBadge live={live} /></span>
     </div>
-    {cmp.length ? (<div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 12, padding: "11px 14px", background: t.mist, border: `1px solid ${t.pineSoft}`, borderRadius: 12 }}>
-      <div style={{ fontSize: 13, color: t.ink, lineHeight: 1.45, flex: "1 1 220px", minWidth: 0 }}><strong>Comparing:</strong> {cmp.map((x) => x.name).join(" \u00b7 ")}{cmp.length < 2 ? <span style={{ color: t.inkSoft }}> {"\u2014"} add one or two more</span> : null}</div>
-      <button type="button" disabled={cmp.length < 2} onClick={() => setCmpOpen(true)} style={{ background: cmp.length < 2 ? t.line : t.pine, color: cmp.length < 2 ? t.inkFaint : t.paper, border: "none", fontFamily: font.ui, fontSize: 13.5, fontWeight: 700, letterSpacing: ".04em", padding: "10px 18px", borderRadius: 999, cursor: cmp.length < 2 ? "default" : "pointer" }}>Compare side by side</button>
-      <button type="button" onClick={() => setCmp([])} style={{ background: "none", border: `1px solid ${t.line}`, borderRadius: 999, padding: "9px 14px", fontSize: 12.5, color: t.ink, fontFamily: font.ui, cursor: "pointer" }}>Clear</button>
-    </div>) : null}
+    {cmpBar(false)}
     {cmpOpen && cmp.length >= 2 ? <HotelCompare city={city} rows={cmp} tierLabel={(s) => lbl(tierOf(s.name))} chosenName={chosenName} stayDates={stayDates} pax={pax} onClose={() => setCmpOpen(false)} onChoose={(s) => { upd({ stay: stayOf(s) }); setCmpOpen(false); }} /> : null}
     {!collapsed && areaOpts ? (<div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 12, alignItems: "center" }}>
       <span style={{ fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase", color: t.brass, fontWeight: 500, marginRight: 3 }}>Where in {bareCity(city)}</span>
@@ -24225,6 +24260,7 @@ function HotelPicker({ city, nights, pick, upd, fromExperience, eventStay, event
           <div key={k} style={sel ? { gridColumn: "1 / -1" } : undefined}><FavHotelCard s={s} city={city} cur={favCur} sel={!!sel} prefill={prefill} requested={sel && pick.stay && pick.stay.requested} onRequested={onRequested} room={sel && pick.stay ? pick.stay.room : null} onRoom={sel ? onRoom : null} onFrom={sel ? onFrom : null} stayDates={stayDates} pax={pax} cmpOn={cmpHas(s)} cmpFull={cmp.length >= 3} onCmp={() => cmpToggle(s)}
             onClick={() => upd({ stay: sel ? null : { level: tierOf(s.name), name: s.name, nightly: s.rate || null, band: s.area || null, estimated: true, id: null, contact: s.contact || null, site: s.contact && s.contact.web ? "https://" + s.contact.web.replace(/^https?:\/\//, "") : null } })} /></div>); })}
       </div>
+      {cmpBar(true)}
       {fromExperience && favChosen.length && favRest.length ? (
         <button onClick={() => setShowOthers(!showOthers)} style={{ marginTop: 12, background: "none", border: `1px solid ${t.line}`, borderRadius: 999, padding: "9px 18px", color: t.inkSoft, fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
           {showOthers ? "Hide the other options" : `See the other ${favRest.length} ${favRest.length === 1 ? "option" : "options"} in ${bareCity(city)}`}
@@ -26034,6 +26070,20 @@ function CitySection({ d, i, p, from, legSched }) {
         : d.mode !== "flights" && stayIncludedFor(d) ? <Panel icon={BedDouble} title="Your stay"><div style={{ fontSize: 14.5, color: t.inkSoft, lineHeight: 1.6 }}>{stayIncludedFor(d)}</div></Panel>
         : d.mode !== "flights" && <Panel icon={BedDouble} title={`Where to stay in ${d.city || "this city"} · ${nights} ${nights === 1 ? "night" : "nights"}`} right={pick.stay ? <button onClick={() => upd({ stay: null })} style={{ background: "none", border: "none", color: t.inkFaint, fontSize: 12 }}>Skip hotel</button> : null}><HotelPicker eventStay={(() => { const ex = findExperience(d.event); return ex && ex.guide && ex.guide.stay ? ex.guide.stay : null; })()} eventTitle={d.event} city={d.city} nights={nights} pick={pick} upd={upd} fromExperience={!!d.fromExperience} stayDates={legSched ? { checkIn: ymd(legSched.arrive), checkOut: ymd(legSched.depart) } : null} pax={partySize(p)} lead={(p.travelers || [])[0] || null} /></Panel>}
       {d.event && d.mode !== "flights" ? <EventTicketsPanel d={d} upd={upd} p={p} /> : null}
+      {/* M1133 (30 Nov 2026, Tricia): "I clicked like four things and they just disappeared." What was
+          added on the experience page arrived in the trip but was drawn nowhere unless the city's own
+          list happened to hold the same name. Now it has its own panel, each line with its day (or the
+          days to choose from) and a way to take it off. Dated lines are on the itinerary. */}
+      {tours.some((x) => x && x.fromPage) ? (<Panel icon={Compass} title={`Also on your trip \u00b7 ${tours.filter((x) => x && x.fromPage).length}`}>
+        {tours.filter((x) => x && x.fromPage).map((x) => (<div key={x.name} style={{ padding: "10px 0", borderTop: `1px solid ${t.line}` }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "baseline" }}>
+            <span style={{ fontFamily: font.display, fontSize: 19, color: t.ink }}>{x.name}</span>
+            <button onClick={() => upd({ tours: tours.filter((y) => y.name !== x.name) })} style={{ flex: "none", background: "none", border: "none", color: t.inkFaint, fontSize: 13, textDecoration: "underline", cursor: "pointer", fontFamily: font.ui }}>Remove</button>
+          </div>
+          <div style={{ fontSize: 13.5, fontWeight: 600, color: x.date ? t.pine : "#B0563A", margin: "2px 0 6px" }}>{x.date ? `\u2713 On your itinerary for ${fmtDay(new Date(x.date + "T00:00:00"))}` : "Choose the day and it goes on your itinerary"}</div>
+          <div style={{ marginLeft: -28 }}><DateChips nights={legDaysList} value={x.date} onPick={(dt) => upd({ tours: tours.map((y) => (y.name === x.name ? { ...y, date: dt } : y)) })} label="Which day?" /></div>
+        </div>))}
+      </Panel>) : null}
       {/* At a ranch, a safari camp or a river lodge, "restaurants nearby" and "spas nearby" are
           not just unhelpful — they are wrong. There is nothing nearby. The property feeds you,
           guides you and has its own spa, and offering a list of the village's options makes the
