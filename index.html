@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1137";
+const BUILD = "M1138";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -14696,7 +14696,8 @@ function useLiveFlights(from, to, date, cabin, stops, when) {
       + (stops ? "&stops=" + encodeURIComponent(stops) : "")
       + (when ? "&when=" + encodeURIComponent(when) : "");
     let timer = null;
-    const ask = (round) => fetch(`/api/flights?${qs}`)
+    // M1138: on the last try only, ask the search which OTHER cabins this route sells (probe=1).
+    const ask = (round) => fetch(`/api/flights?${qs}${round >= 2 ? "&probe=1" : ""}`)
       .then((r) => (r.ok ? r.json() : { ok: false, reason: `server-${r.status}` }))
       .then((j) => {
         if (dead) return;
@@ -14713,7 +14714,7 @@ function useLiveFlights(from, to, date, cabin, stops, when) {
         // fares with SWISS nonstop first. The second wait is longer so a slow airline has time.
         if (round < 2) { timer = setTimeout(() => ask(round + 1), round === 0 ? 1500 : 4000); return; }
         const failed = !(j && j.ok);
-        setState({ loading: false, offers: null, tried: true, meta: failed ? { failed: true, reason: (j && j.reason) || "no-answer" } : { totalFound: 0, cabinsFound: j.cabinsFound } });
+        setState({ loading: false, offers: null, tried: true, meta: failed ? { failed: true, reason: (j && j.reason) || "no-answer" } : { totalFound: 0, cabinsFound: j.cabinsFound, cabinFrom: j.cabinFrom } });
       })
       .catch(() => {
         if (dead) return;
@@ -21920,7 +21921,15 @@ function FlightPicker({ from, to, pick, upd, date, pax, found }) {
               const sold = (live.meta && live.meta.cabinsFound) || [];
               const LABEL = { economy: "Economy", premium_economy: "Premium", business: "Business", first: "First" };
               const named = sold.map((c) => LABEL[c] || c).filter((x) => x && x !== cabin);
-              if (named.length) return (<>No {cabin} on this route — the aircraft flying it {named.length === 1 ? "sells" : "sell"} <strong style={{ color: t.ink }}>{fmtList(named)}</strong>. Smaller US aircraft often have no Business cabin at all, so First is the premium seat. Switch above to see the fares.</>);
+              // M1138 (2 Dec 2026): the search now really reports this, so say it the way Tricia asked —
+              // "Try another level of travel" first, in type that can be read, with the cabins that DO
+              // have fares one tap away and the lowest fare in each.
+              if (named.length) { const from$ = (live.meta && live.meta.cabinFrom) || {}; const KEY = { Economy: "economy", Premium: "premium_economy", Business: "business", First: "first" };
+                return (<>
+                  <div style={{ fontFamily: font.display, fontSize: 21, color: t.ink, lineHeight: 1.2 }}>Try another level of travel</div>
+                  <div style={{ marginTop: 4 }}>Our fare feed has no {cabin} for {bareCity(from)} to {bareCity(to)}{date ? " on this date" : ""}, but it does have <strong>{fmtList(named)}</strong>.{cabin === "Business" && named.includes("First") ? " Smaller aircraft often have no Business cabin at all, so First is the premium seat." : ""}</div>
+                  <div>{["First", "Business", "Premium", "Economy"].filter((c) => named.includes(c)).map((c) => <button key={c} onClick={() => chooseCabin(c)} style={{ background: t.pine, color: t.paper, border: "none", borderRadius: 999, padding: "9px 18px", fontSize: 14.5, fontWeight: 700, fontFamily: font.ui, cursor: "pointer", margin: "8px 8px 0 0" }}>{c}{from$[KEY[c]] ? ` \u00b7 from ${fmt(from$[KEY[c]])}` : ""}</button>)}</div>
+                </>); }
               // Two real airports too close to fly: no airline sells the hop, so an empty list is
               // the honest result — but a blank shrug is not. If the pair is drivable, say so and
               // point to the ground modes. Universal: any close pair (Boston–Providence, LA–San
