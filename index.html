@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1136";
+const BUILD = "M1137";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -26163,6 +26163,70 @@ function CitySection({ d, i, p, from, legSched }) {
     </div>
   </div>);
 }
+// ══ ONE ROUND-TRIP TICKET (M1137, 2 Dec 2026) ═════════════════════════════════════════════════════
+// Tricia: "it is most of the time a bit cheaper to do a round trip." Every flight in the builder is
+// priced as a one-way. Once the flight out and the flight home are both chosen, this asks what the
+// SAME two flights cost booked together (api/roundtrip.js — one Duffel request, two slices, which
+// also covers flying out to one city and home from another) and, if it is less, lets the client use
+// that price. It changes no flight — only the price, shown on each flight as its share of the one
+// ticket, so the trip total is the round-trip fare. Choosing a different flight undoes it.
+// Universal: any trip that flies out from home and flies home. Flights between stops stay one-way.
+const RT_CACHE = {};
+function RoundTripCard({ p }) {
+  const d0 = (p.dests || [])[0]; const rp = p.returnPick || {};
+  const outF = d0 && d0.arriveBy === "Flight" && d0.pick ? d0.pick.flight : null, backF = rp.flight || null;
+  const out = (p.dates && p.dates.depart) || "", back = (p.dates && p.dates.ret) || "";
+  const ok3 = (c) => /^[A-Z]{3}$/.test(c || "");
+  const ready = !!(outF && backF && outF.chosen && backF.chosen && outF.real && backF.real && outF.flightNo && backF.flightNo && ok3(outF.depAirport) && ok3(outF.arrAirport) && ok3(backF.depAirport) && ok3(backF.arrAirport) && out && back);
+  const sig = ready ? [outF.flightNo, outF.depart, outF.depAirport, outF.arrAirport, out, backF.flightNo, backF.depart, backF.depAirport, backF.arrAirport, back, outF.cabin].join("|") : "";
+  const [, tick] = useState(0);
+  const applied = !!(outF && backF && outF.roundTrip && backF.roundTrip && outF.roundTrip.sig === backF.roundTrip.sig);
+  // One half changed or was removed: put the other back to its own one-way price.
+  useEffect(() => {
+    if (outF && outF.roundTrip && !applied) { const { roundTrip, ...rest } = outF; p.setDest(0, { pickPatch: { flight: { ...rest, price: roundTrip.own } } }); }
+    if (backF && backF.roundTrip && !applied) { const { roundTrip, ...rest } = backF; p.setReturnPick({ ...rp, flight: { ...rest, price: roundTrip.own } }); }
+  }, [applied, !!(outF && outF.roundTrip), !!(backF && backF.roundTrip)]);
+  if (!ready && !applied) return null;
+  const seats = partySize(p), each = seats > 1 ? " per person" : "";
+  const box = { marginTop: 14, background: t.white, border: `1.5px solid ${t.brass}`, borderRadius: 14, padding: "14px 16px" };
+  const head = <div style={{ fontFamily: font.display, fontSize: 21, color: t.ink, lineHeight: 1.2 }}>One round-trip ticket</div>;
+  const txt = { fontSize: 14.5, color: t.ink, lineHeight: 1.55, marginTop: 4 };
+  const btn = { marginTop: 10, background: t.pine, color: t.paper, border: "none", borderRadius: 999, padding: "10px 18px", fontSize: 14, fontWeight: 600, fontFamily: font.ui, cursor: "pointer" };
+  const ghost = { ...btn, background: "none", color: t.ink, border: `1.5px solid ${t.pine}`, marginLeft: 8 };
+  const search = flightSearchLink({ depAirport: outF.depAirport, arrAirport: outF.arrAirport, cabin: outF.cabin }, out, back);
+  if (applied) { const rt = outF.roundTrip; const undo = () => { const { roundTrip: a, ...o } = outF; const { roundTrip: b, ...r } = backF; p.setDest(0, { pickPatch: { flight: { ...o, price: a.own } } }); p.setReturnPick({ ...rp, flight: { ...r, price: b.own } }); };
+    return (<div style={box}>{head}
+      <div style={txt}><strong>{"\u2713"} Priced as one ticket: {fmt(rt.total)}{each}.</strong> As two one-ways these flights were {fmt(rt.separate)}, so this is {fmt(rt.separate - rt.total)} less{each}. Each flight above now shows its share of the one fare.</div>
+      <div style={{ fontSize: 13.5, color: t.inkSoft, lineHeight: 1.5, marginTop: 4 }}>To get this fare, book both flights together as a round trip, not as two separate tickets. Fares change; the airline{"\u2019"}s checkout has the last word.</div>
+      {search ? <a href={search} target="_blank" rel="noopener noreferrer" style={{ ...btn, display: "inline-block", textDecoration: "none" }}>Search this round trip {"\u2197"}</a> : null}
+      <button type="button" onClick={undo} style={ghost}>Go back to two one-ways</button>
+    </div>); }
+  if (outF.cabin !== backF.cabin) return (<div style={box}>{head}<div style={txt}>Your flight out is in {outF.cabin} and your flight home in {backF.cabin}. A round-trip price needs both in the same cabin.</div></div>);
+  const res = RT_CACHE[sig];
+  const cab = { Economy: "economy", Premium: "premium_economy", Business: "business", First: "first" }[outF.cabin] || "economy";
+  const ask = () => { RT_CACHE[sig] = "loading"; tick((x) => x + 1);
+    const qs = `from=${outF.depAirport}&to=${outF.arrAirport}&out=${out}&outNo=${encodeURIComponent(outF.flightNo)}&outDep=${encodeURIComponent(outF.depart || "")}&outStops=${outF.stops == null ? "" : outF.stops}&backFrom=${backF.depAirport}&backTo=${backF.arrAirport}&back=${back}&backNo=${encodeURIComponent(backF.flightNo)}&backDep=${encodeURIComponent(backF.depart || "")}&backStops=${backF.stops == null ? "" : backF.stops}&cabin=${cab}`;
+    fetch(`/api/roundtrip?${qs}`).then((r) => (r.ok ? r.json() : null)).then((j) => { RT_CACHE[sig] = j && j.ok ? j : "failed"; }).catch(() => { RT_CACHE[sig] = "failed"; }).then(() => tick((x) => x + 1)); };
+  const separate = (outF.price || 0) + (backF.price || 0);
+  if (!res) return (<div style={box}>{head}
+    <div style={txt}>Your two flights are priced as separate one-way tickets: {fmt(outF.price)} out and {fmt(backF.price)} home, {fmt(separate)}{each}. Booked together as one round trip they often cost less.</div>
+    <button type="button" onClick={ask} style={btn}>Check the round-trip price</button>
+  </div>);
+  if (res === "loading") return (<div style={box}>{head}<div style={{ ...txt, display: "flex", alignItems: "center", gap: 8, color: t.pine, fontWeight: 600 }}><span className="vo-spin sm" aria-hidden="true" />Asking the airlines for these two flights together. This can take up to half a minute.</div></div>);
+  if (res === "failed") return (<div style={box}>{head}<div style={txt}>We couldn{"\u2019"}t get an answer from the airlines just now. That is not a no.</div><button type="button" onClick={ask} style={btn}>Try again</button></div>);
+  const m = res.match, alt = res.alt;
+  const altLine = alt && alt.price < separate ? <div style={{ fontSize: 13.5, color: t.inkSoft, lineHeight: 1.5, marginTop: 8 }}>Keeping your flight out, the lowest round trip we found comes home on {alt.back.airline} {alt.back.flightNo} at {clock12(alt.back.depart)}: {fmt(alt.price)}{each}. To use it, choose that flight home above and check again.</div> : null;
+  if (!m) return (<div style={box}>{head}<div style={txt}>These two flights did not come back as one ticket{outF.airline && backF.airline && outF.airline !== backF.airline ? `, which is usual when the flight out is on ${outF.airline} and the flight home on ${backF.airline}` : ""}. They stay as two one-ways: {fmt(separate)}{each}.</div>{altLine}</div>);
+  if (m.price >= separate) return (<div style={box}>{head}<div style={txt}>Booked together, these two flights are {fmt(m.price)}{each}; as two one-ways they are {fmt(separate)}. Nothing to gain here, so they stay as they are.</div>{altLine}</div>);
+  const apply = () => { const shareOut = Math.round(m.price * (outF.price / separate)); const rt = { sig, total: m.price, separate };
+    p.setDest(0, { pickPatch: { flight: { ...outF, price: shareOut, roundTrip: { ...rt, own: outF.price } } } });
+    p.setReturnPick({ ...rp, flight: { ...backF, price: m.price - shareOut, roundTrip: { ...rt, own: backF.price } } }); };
+  return (<div style={box}>{head}
+    <div style={txt}>Booked together as one round trip, these same two flights are <strong>{fmt(m.price)}{each}</strong>. As two one-ways they are {fmt(separate)}. That is <strong>{fmt(separate - m.price)} less</strong>{each}{seats > 1 ? `, ${fmt((separate - m.price) * seats)} for the ${seats} of you` : ""}.</div>
+    <button type="button" onClick={apply} style={btn}>Use the round-trip price</button>
+    {altLine}
+  </div>);
+}
 function ReturnSection({ p, rc, blocked }) {
   const rp = p.returnPick || {}; const upd = (patch) => p.setReturnPick({ ...rp, ...patch });
   const lastCity = p.dests.length ? exitPoint(p.dests[p.dests.length - 1]) : "";
@@ -26227,6 +26291,7 @@ function ReturnSection({ p, rc, blocked }) {
       {rp.flight && (rp.flight.chosen || rp.flight.booked) ? <AssistCard code={rp.flight.depAirport || iataFor(departAirport)} when="on departure" /> : null}
     </>}
       <FlightBookLinks flight={rp.flight} dateISO={p.dates && p.dates.ret ? p.dates.ret : ""} city={p.homeCity} pax={partySize(p)} />
+      {!blocked ? <RoundTripCard p={p} /> : null}
       {rp.flight ? (<div style={{ marginTop: 12, paddingTop: 12, borderTop: `1px solid ${t.line}` }}>
         <BookingRow item={rp.flight} onSet={(patch) => upd({ flight: { ...rp.flight, ...patch } })} />
       </div>) : null}
