@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1135";
+const BUILD = "M1136";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -21465,6 +21465,57 @@ function directFlightsUrl(from, to, date) {
 }
 // "14:55" → "2:55 PM", the way the jot fields and the itinerary read.
 function clock12(hhmm) { const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || ""); if (!m) return hhmm || ""; const h = parseInt(m[1], 10); return `${((h + 11) % 12) + 1}:${m[2]} ${h >= 12 ? "PM" : "AM"}`; }
+// ══ THE NONSTOPS OUR FARE FEED CANNOT PRICE (M1136, 2 Dec 2026) ═══════════════════════════════════
+// Tricia: "I need Delta esp to be easier as it is so well used and loved." Delta and United are not
+// sold through Duffel, so a list of priced fares silently leaves out some of the best flights on a
+// route. The published schedule (FlightAware, /api/nonstop) knows every airline's nonstops, so they
+// are now LISTED — airline, flight number, the airports, the times — each with a button to the
+// airline's own search for the fare and a button to keep the flight in the plan. No price is shown
+// because we do not have one. Universal: any route, any airline the fare list does not cover.
+const SCHED_CACHE = {};
+function useSchedule(fc, tc, date) {
+  const key = fc && tc && date ? `${fc}|${tc}|${date}` : "";
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!key || SCHED_CACHE[key] !== undefined) return; let dead = false; SCHED_CACHE[key] = "loading";
+    fetch(`/api/nonstop?from=${fc}&to=${tc}&date=${encodeURIComponent(date)}`).then((r) => (r.ok ? r.json() : null))
+      .then((j) => { SCHED_CACHE[key] = j && j.ok && Array.isArray(j.flights) ? j : null; })
+      .catch(() => { SCHED_CACHE[key] = null; })
+      .then(() => { if (!dead) tick((x) => x + 1); });
+    return () => { dead = true; };
+  }, [key]);
+  const v = key ? SCHED_CACHE[key] : null;
+  return v && v !== "loading" ? v : null;
+}
+const AIRCRAFT_NAME = { A20N: "Airbus A320neo", A21N: "Airbus A321neo", A319: "Airbus A319", A320: "Airbus A320", A321: "Airbus A321", A332: "Airbus A330-200", A333: "Airbus A330-300", A339: "Airbus A330-900", A343: "Airbus A340-300", A359: "Airbus A350-900", A35K: "Airbus A350-1000", A388: "Airbus A380", B38M: "Boeing 737 MAX 8", B39M: "Boeing 737 MAX 9", B738: "Boeing 737-800", B739: "Boeing 737-900", B752: "Boeing 757-200", B753: "Boeing 757-300", B763: "Boeing 767-300", B764: "Boeing 767-400", B772: "Boeing 777-200", B77L: "Boeing 777-200LR", B77W: "Boeing 777-300ER", B788: "Boeing 787-8", B789: "Boeing 787-9", B78X: "Boeing 787-10", BCS1: "Airbus A220-100", BCS3: "Airbus A220-300", E190: "Embraer 190", E75L: "Embraer 175" };
+function UnpricedNonstops({ sched, offers, from, to, date, cabin, pax, chosenNo, onKeep }) {
+  if (!sched || !sched.flights || !sched.flights.length || sched.timesLocal !== true) return null;   // only with the new api/nonstop.js, whose times are local
+  // An airline with a nonstop in the priced list is already on screen with its fare.
+  const priced = {}; (offers || []).forEach((o) => { if (Number(o.stops) !== 0) return; (o.segments || []).forEach((s) => { if (s.marketingCode) priced[s.marketingCode] = 1; if (s.operatingCode) priced[s.operatingCode] = 1; }); });
+  const rows = sched.flights.filter((f) => f.code && !priced[f.code] && f.depart && f.arrive);
+  if (!rows.length) return null;
+  const names = Array.from(new Set(rows.map((f) => f.airline)));
+  return (<div style={{ margin: "14px 0 4px", background: t.white, border: `1.5px solid ${t.pine}`, borderRadius: 14, padding: "14px 16px" }}>
+    <div style={{ fontFamily: font.display, fontSize: 21, color: t.ink, lineHeight: 1.2 }}>Nonstop on {names.length <= 2 ? names.join(" and ") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1]}</div>
+    <div style={{ fontSize: 14, color: t.inkSoft, lineHeight: 1.5, margin: "3px 0 10px" }}>We cannot price {names.length === 1 ? "this airline" : "these airlines"} here. The times are from the published schedule; the fare is on the airline{"\u2019"}s own site.</div>
+    {rows.map((f) => { const site = AIRLINE_SITE[f.code]; const flight = { flightNo: f.flightNo, depAirport: f.from, arrAirport: f.to, cabin: cabin || "Economy" };
+      const deep = carrierSearchUrl(flight, date, pax); const host = site ? site[1].replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "") : "";
+      const url = deep || `https://www.google.com/travel/flights?q=${encodeURIComponent(`${cabin && cabin !== "Economy" ? cabin.toLowerCase() + " " : ""}${f.airline} flights from ${f.from} to ${f.to} on ${date}`)}`;
+      const kept = chosenNo && chosenNo === f.flightNo;
+      return (<div key={f.flightNo + f.depart} style={{ borderTop: `1px solid ${t.line}`, padding: "11px 0" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "2px 12px" }}>
+          <span style={{ fontSize: 16, fontWeight: 700, color: t.ink }}>{f.airline} {f.flightNo}</span>
+          <span style={{ fontSize: 15.5, color: t.ink }}>{f.from} {clock12(f.depart)} {"\u2192"} {f.to} {clock12(f.arrive)}{f.dayOffset > 0 ? ` +${f.dayOffset}` : ""}</span>
+        </div>
+        <div style={{ fontSize: 13.5, color: t.inkSoft, marginTop: 2 }}>Nonstop{f.minutes ? ` \u00b7 ${minsLabel(f.minutes)}` : ""}{AIRCRAFT_NAME[f.aircraft] ? ` \u00b7 ${AIRCRAFT_NAME[f.aircraft]}` : ""}</div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 9 }}>
+          <a href={url} target="_blank" rel="noopener noreferrer" style={{ background: t.pine, color: t.paper, borderRadius: 999, padding: "9px 16px", fontSize: 13.5, fontWeight: 600, textDecoration: "none" }}>{deep && host ? `See the fare on ${host}` : host ? `Find the ${f.airline} fare` : "Find the fare"} {"\u2197"}</a>
+          {kept ? <span style={{ padding: "9px 4px", fontSize: 13.5, fontWeight: 700, color: t.brass }}>{"\u2713"} In your plan</span>
+            : <button type="button" onClick={() => onKeep(f)} style={{ background: "none", color: t.ink, border: `1.5px solid ${t.pine}`, borderRadius: 999, padding: "8px 16px", fontSize: 13.5, fontWeight: 600, fontFamily: font.ui, cursor: "pointer" }}>Keep this flight</button>}
+        </div>
+      </div>); })}
+  </div>);
+}
 function FlightPicker({ from, to, pick, upd, date, pax, found }) {
   const seats = Math.max(1, pax || 1);
   // The nonstop found on the ideas screen when this place was chosen (M1019): offered first, one tap
@@ -21548,6 +21599,8 @@ function FlightPicker({ from, to, pick, upd, date, pax, found }) {
     setOwnOpen(false);
   };
   const live = useLiveFlights(from, to, date, cabin, stopsFilter, whenFilter);
+  const sched = useSchedule(fc, tc, date);   // M1136: every airline's nonstops, from the published schedule
+  const keepScheduled = (x) => upd({ flight: { cabin: cabin || "Economy", price: null, airline: x.airline || "", flightNo: x.flightNo || "", depart: clock12(x.depart), arrive: clock12(x.arrive), depAirport: x.from || fc, arrAirport: x.to || tc, stops: 0, chosen: true, real: false, source: "schedule" } });
   // Choosing a cabin keeps the selection but clears any specific chosen flight until you pick one.
   const chooseCabin = (c) => { upd({ flight: { cabin: c, price: null, chosen: false } }); };
   // Tap a real flight to lock it into the plan with its price, airline and time.
@@ -21598,21 +21651,22 @@ function FlightPicker({ from, to, pick, upd, date, pax, found }) {
           <span>{c}</span>{ce != null && <span style={{ fontSize: 11, color: t.brass }}>~{fmt(ce)} est.</span>}
         </button>; })}
     </div>
+    {(!cabin || live.tried) ? <UnpricedNonstops sched={sched} offers={live.offers} from={from} to={to} date={date} cabin={cabin} pax={seats} chosenNo={f && f.chosen && f.source === "schedule" ? f.flightNo : ""} onKeep={keepScheduled} /> : null}
     {/* Said out loud, because the alternative is worse. Our fare data does not include Delta,
         and on a great many routes — Birmingham to New York among them — Delta flies the best
         connection. A list that stays silent does not merely omit an option, it recommends a
         worse one while looking complete. Deliberately says nothing about which routes or which
         continent: we cannot see Delta at all, so any claim about where they win would be a
         guess, and the traveller is better placed to judge than we are. */}
-    <div style={{ fontSize: 11, color: t.inkSoft, lineHeight: 1.5, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${t.line}` }}>
+    <div style={{ fontSize: 13.5, color: t.inkSoft, lineHeight: 1.5, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${t.line}` }}>
       Delta is not among the airlines we can currently price — and on many routes they fly the best, or only, nonstop. Check them directly for this exact route:
       <button onClick={() => setDeltaOpen(true)} style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 8, padding: "6px 12px", borderRadius: 999, border: `1px solid ${t.pine}`, background: t.mist, color: t.ink, fontSize: 11.5, fontWeight: 500, cursor: "pointer" }}><Plane size={12} /> Check Delta · {flyFromLabel(from)} → {bareCity(to)}</button>
     </div>
-    <div style={{ fontSize: 11, color: t.inkSoft, lineHeight: 1.5, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${t.line}` }}>
+    <div style={{ fontSize: 13.5, color: t.inkSoft, lineHeight: 1.5, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${t.line}` }}>
       Emirates isn't in our fare feed either — but for First-class suites and routes like JFK↔Milan, they're worth checking directly:
       <button onClick={() => setEmiratesOpen(true)} style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 8, padding: "6px 12px", borderRadius: 999, border: `1px solid ${t.pine}`, background: t.mist, color: t.ink, fontSize: 11.5, fontWeight: 500, cursor: "pointer" }}><Plane size={12} /> Check Emirates · {flyFromLabel(from)} → {bareCity(to)}</button>
     </div>
-    <div style={{ fontSize: 11, color: t.inkSoft, lineHeight: 1.5, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${t.line}` }}>
+    <div style={{ fontSize: 13.5, color: t.inkSoft, lineHeight: 1.5, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${t.line}` }}>
       Flying within Europe? Regional and low-cost carriers (ITA, easyJet, Ryanair, Vueling) fly many direct routes we can't price — often a nonstop where we'd otherwise connect. See every direct option:
       <a href={directFlightsUrl(from, to, date)} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 8, padding: "6px 12px", borderRadius: 999, border: `1px solid ${t.pine}`, background: t.mist, color: t.ink, fontSize: 11.5, fontWeight: 500, cursor: "pointer", textDecoration: "none" }}><Plane size={12} /> All direct flights · {flyFromLabel(from)} → {bareCity(to)} ↗</a>
     </div>
