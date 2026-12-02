@@ -266,9 +266,34 @@ export default async function handler(req, res) {
     };
 
     if (!offers.length) {
+      // WHICH CABINS DOES THIS ROUTE SELL? (M1138, 2 Dec 2026.) The page has long been written to say
+      // "no Business here, but First and Economy are sold" — and never could, because this endpoint
+      // never told it. When the app asks (probe=1, which it does only on its last try, so this costs
+      // nothing on a normal search) the other three cabins are asked at once, with a shorter wait,
+      // and the answer names the cabins that returned fares and the lowest fare in each.
+      let cabinsFound, cabinFrom;
+      if (String(req.query.probe || "") === "1") {
+        const others = ["economy", "premium_economy", "business", "first"].filter((c) => c !== cabinClass);
+        const got = await Promise.all(others.map(async (c) => {
+          try {
+            const pr = await fetch("https://api.duffel.com/air/offer_requests?return_offers=true&supplier_timeout=12000", {
+              method: "POST",
+              headers: { "Accept": "application/json", "Content-Type": "application/json", "Duffel-Version": "v2", "Authorization": `Bearer ${token}` },
+              body: JSON.stringify({ data: { slices: [{ origin, destination, departure_date: dep }], passengers: [{ type: "adult" }], cabin_class: c } }),
+            });
+            if (!pr.ok) return null;
+            const pj = await pr.json(); const po = (pj.data && pj.data.offers) || [];
+            const prices = po.map((o) => parseFloat(o.total_amount)).filter((n) => Number.isFinite(n) && n > 0);
+            return prices.length ? [c, Math.round(Math.min(...prices))] : null;
+          } catch (e) { return null; }
+        }));
+        cabinsFound = got.filter(Boolean).map((x) => x[0]);
+        cabinFrom = Object.fromEntries(got.filter(Boolean));
+      }
       return res.status(200).json({
         ok: true, from: origin, to: destination, date: dep, cabin: cabinClass,
         offers: [], airlines: [], note: "no-offers", resolved,
+        ...(cabinsFound ? { cabinsFound, cabinFrom } : {}),
       });
     }
 
