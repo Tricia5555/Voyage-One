@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1138";
+const BUILD = "M1139";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -16820,19 +16820,7 @@ const ONE_LIST = {
           { name: "La Réserve de Beaulieu", area: "Beaulieu · ~15–20 min", rate: 1500, note: "A Belle Époque seafront icon between Nice and Monaco, with its own train station a few minutes into the principality — relaxed grandeur outside the crush.", contact: { addr: "5 Bd du Général Leclerc, 06310 Beaulieu-sur-Mer", tel: "+33 4 93 01 00 01", web: "lareservebeaulieu.com" } },
         ],
         stayMore: "Choose any, or type another. Contact details are indicative — you click thru to book, direct with the hotel.",
-        // M1115 (23 Nov 2026, Tricia): the two race-night parties Cornucopia Events offers, from their own
-        // pages read 23 Nov 2026. Both are Sunday 6 June 2027, 7:30 pm. Their e-mail address is hidden on
-        // their site, so each card links to their page and gives their telephone.
-        addOnsTitle: "Race night · Sunday June 6",
-        addOnsIntro: "Two parties after the chequered flag. Add one and it arrives in your trip.",
-        addOns: [
-          { name: "TAG Heuer Grand Prix Yacht Party", date: "2027-06-06", kicker: "Sunday June 6, 2027 \u00b7 aboard Bougainville, Port of Monaco", tour: "TAG Heuer Grand Prix Yacht Party", mail: { to: "mini@cornucopia-events.co.uk", label: "E-mail the request to Mini Vohra", subject: "TAG Heuer Grand Prix Yacht Party, Monaco 2027 \u2014 request via Voyage One", body: "Hello Mini,\n\nI would like to request places at the TAG Heuer Grand Prix Yacht Party in Monaco on Sunday June 6, 2027.\n\nGuests: [NUMBER]\nName: [YOUR NAME]\n\nPlease let me know availability and the confirmed price.\n\nThank you,\n[YOUR NAME]\n\n\u2014 sent from Voyage One \u00b7 voyageoneworld.com" }, link: "https://www.cornucopia-events.co.uk/tag-heur-f1-monaco-grand-prix-yacht-party/", linkLabel: "See it at Cornucopia Events",
-            body: "Race night aboard Bougainville, the watchmaker's yacht in the Port of Monaco, among guests from sport, fashion and entertainment. A cocktail reception and red carpet from 7:30 pm, and dinner from 8:30. Dress is Riviera chic: summer evening wear.\n\nOffered by Cornucopia Events of London, and arranged and paid for with them.",
-            facts: [["Price", "\u00a34,999 per person plus VAT"], ["Arranged by", "Mini Vohra \u00b7 Cornucopia Events"]] },
-          { name: "Heavensake Grand Prix Party", date: "2027-06-06", kicker: "Sunday June 6, 2027 \u00b7 Monaco", tour: "Heavensake Grand Prix Party", mail: { to: "mini@cornucopia-events.co.uk", label: "E-mail the request to Mini Vohra", subject: "Heavensake Grand Prix Party, Monaco 2027 \u2014 request via Voyage One", body: "Hello Mini,\n\nI would like to request places at the Heavensake Grand Prix Party in Monaco on Sunday June 6, 2027.\n\nGuests: [NUMBER]\nName: [YOUR NAME]\n\nPlease let me know availability and the confirmed price.\n\nThank you,\n[YOUR NAME]\n\n\u2014 sent from Voyage One \u00b7 voyageoneworld.com" }, link: "https://www.cornucopia-events.co.uk/heavensake-monaco-grand-prix-party/", linkLabel: "See it at Cornucopia Events",
-            body: "The sake house's race-night party in the heart of the principality, with a guest list drawn from sport, fashion and entertainment. Cocktails and a red carpet from 7:30 pm, and dinner from 8:30. Dress is Riviera chic: summer evening wear.\n\nOffered by Cornucopia Events of London, and arranged and paid for with them.",
-            facts: [["Price", "\u00a34,999 per person plus VAT"], ["Arranged by", "Mini Vohra \u00b7 Cornucopia Events"]] },
-        ],
+        // The two race-night parties sold through an outside London agency (M1115) were removed 6 Dec 2026 (Tricia, M1139).
         beyond: [
           { name: "Getting in", note: "Nice Côte d'Azur (NCE) is Monaco's airport, for scheduled flights and private aircraft alike. From there the helicopter takes about seven minutes; from an Èze or Beaulieu hotel, the train runs straight into Monaco-Monte-Carlo in seven. Over the race weekend the streets and tunnels close, so a car only reaches the edge of town." },
           { name: "The great tables", note: "Le Louis XV – Alain Ducasse (three stars) and Le Grill on the Hôtel de Paris rooftop, Pavyllon by Yannick Alléno at the Hermitage, Blue Bay at Monte-Carlo Bay; and up the coast, La Chèvre d'Or in Èze and Le Cap at Cap-Ferrat. Booked weeks ahead — GP weekend fills them." },
@@ -16865,52 +16853,13 @@ const ONE_LIST = {
       // THE SINGAPORE GRAND PRIX was removed 6 Nov 2026 (Tricia). It can be restored from the file history.
     ],
     // THE MASTERS was removed 26 Sept 2026 (Augusta tickets could not be relied on and Augusta has no
-    // hotel at the standard) and restored 24 Nov 2026 as Cornucopia packages, M1117. THE RYDER CUP 2027 (Adare Manor) was removed the same day: only the
+    // hotel at the standard) restored 24 Nov 2026 as an outside agency's packages (M1117), and removed again 6 Dec 2026 (M1139). THE RYDER CUP 2027 (Adare Manor) was removed the same day: only the
     // players and their teams stay at Adare and there is nowhere else near it we would put our
     // name to. The next Ryder Cup is 2029 at Hazeltine, Minnesota — Minneapolis has hotels; build
     // it when the time comes. Both entries can be restored from the file history.
     "Golf": [
-      // THE MASTERS (Tricia, M1117, 24 Nov 2026): back on the site through Cornucopia Events of London, who
-      // sell complete packages — badges, the house and the transport together — which answers both
-      // reasons it was removed on 26 Sept 2026 (tickets that could not be relied on, and no hotel at the
-      // standard). Her instruction: the five most expensive offerings only. Every inclusion is as
-      // Cornucopia's page lists it, read 24 Nov 2026. Their page prints some 2026 calendar dates beside
-      // the 2027 packages, so the boxes give days of the week; the tournament is April 8–11, 2027.
-      { title: "The Masters", city: "Augusta, Georgia", airport: "AGS", airportName: "Augusta Regional", start: "2027-04-07", end: "2027-04-12", dateLabel: "April 8\u201311, 2027 \u00b7 practice from the 5th", nights: 4, photo: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/The_Masters.jpg/1280px-The_Masters.jpg#vo=%7B%22by%22%3A%22pocketwiley%22%2C%22lic%22%3A%22CC%20BY%202.0%22%2C%22page%22%3A%22https%3A%2F%2Fcommons.wikimedia.org%2Fwiki%2FFile%3AThe_Masters.jpg%22%7D", gallery: ["https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/The_Masters.jpg/1280px-The_Masters.jpg#vo=%7B%22by%22%3A%22pocketwiley%22%2C%22lic%22%3A%22CC%20BY%202.0%22%2C%22page%22%3A%22https%3A%2F%2Fcommons.wikimedia.org%2Fwiki%2FFile%3AThe_Masters.jpg%22%7D", "The Partridge Inn Augusta"],
-        blurb: "The first major of the year, at Augusta National \u2014 and the hardest ticket in golf.",
-        guide: {
-          cur: "\u00a3",
-          daysTitle: "The Masters",
-          choiceBoxes: true, flow: "steps",
-          choiceWhere: "Augusta National Golf Club, Georgia",
-          daysIntro: "Four ways to be there, each a complete package: your badges, where you stay and how you get to the course. Choose one.",
-          choiceCols: 2, priceCur: "GBP",
-          pickStep: "Step 1 \u00b7 choose your package",
-          choiceNote: "Prices are Cornucopia Events\u2019 2027 prices. They are set in pounds and shown here in US dollars at today\u2019s exchange rate, so the dollar figure moves with the rate. Before VAT; flights are not included.",
-          planStep: "Step 2 \u00b7 build your trip", moreTitle: "Good to know",
-          recapLabel: "Your package",
-          dayPicks: [
-            { label: "The Masters", dates: "April 5\u201311, 2027", date: "2027-04-08", tiers: [
-            { tier: "Five days \u00b7 a private residence for four", name: "Five days", sub: "A private residence for four", amount: 99999, price: "\u00a399,999", per: " for four guests", points: ["Thursday to Monday", "A three-bedroom private residence", "Four badges a day, Friday to Sunday", "The Magnolia Club for four", "Private transport to and from the course, Friday to Sunday", "A round for four at Champions Retreat", "One evening with a private chef"] },
-            { tier: "Four days \u00b7 a private residence for four", name: "Four days", sub: "A private residence for four", amount: 75000, price: "\u00a375,000", per: " for four guests", points: ["Friday to Monday", "A four-bedroom private residence", "Four badges a day, Saturday and Sunday", "The Magnolia Club for four, Saturday and Sunday", "Private transport to and from the course, Saturday and Sunday", "A Friday-evening round for four at Champions Retreat"] },
-            { tier: "Three days \u00b7 the Partridge Inn for two", name: "Three days", sub: "The Partridge Inn, for two", amount: 34999, price: "\u00a334,999", per: " for two guests", points: ["Wednesday to Friday", "One room at the Partridge Inn", "Two badges a day, Thursday and Friday", "The Magnolia Club for two, Thursday and Friday", "Private transport to and from the course, Thursday and Friday"] },
-            { tier: "The Premium Masters week \u00b7 a catered private house", name: "The Premium Masters week", sub: "A catered private house for four", amount: 19999, price: "\u00a319,999", per: " per person", points: ["Monday to Monday", "A private house shared by four", "Breakfast and dinner at the house, with a chef and service", "Golf at selected courses on Tuesday and Wednesday", "Thursday to Sunday: golf, or the tournament", "Transfers from and to Augusta Regional Airport", "Tournament badges are added separately"] },
-            ] },
-          ],
-          stayIncluded: "Your accommodation is part of your Masters package, so there is no hotel to choose here.",
-          ticketsTitle: "What the words mean",
-          tickets: "A BADGE is the daily ticket into Augusta National for a tournament round. It is collected and returned each day and worn at all times inside the grounds, and it opens every patron area, the practice area included.\n\nTHE MAGNOLIA CLUB is the hospitality house a seven-minute walk from the gates, with a shuttle to the main entrance: breakfast, a lunch buffet and carving station, afternoon hors d\u2019oeuvres, full premium bars and a cigar patio. It is where the day starts and ends; it does not itself give entry to the course.",
-          broker: { who: "Mini Vohra", first: "Mini", firm: "Cornucopia Events", city: "London", email: "mini@cornucopia-events.co.uk", eventName: "The Masters", title: "Request your package", unit: "a Masters package", seatsLabel: "Guests", pairs: false, seatsDefault: 2,
-            intro: "The packages are arranged by Mini Vohra at Cornucopia Events in London. Choose yours here; once you build your trip, one tap sends her the request with everything filled in.",
-            replyLine: "Your request goes to Mini Vohra at Cornucopia Events in London, who replies with availability and the confirmed price.",
-            closing: "Please let me know availability and the confirmed price." },
-          notes: [
-            "The tournament rounds are Thursday April 8 to Sunday April 11, 2027. Monday to Wednesday are the practice days.",
-            "Wednesday April 7 is the Par 3 Contest, played on the club\u2019s nine-hole par-three course, with the players\u2019 wives, children and grandchildren caddying for them. Many call it the most fun day of the week.",
-            "Champions Retreat is the private club outside Augusta whose three nines were designed by Arnold Palmer, Jack Nicklaus and Gary Player.",
-          ],
-          handoff: "Next, in the trip builder: your flights into Augusta and the request for your package, written and ready to send.",
-        } },
+      // THE MASTERS was removed again 6 Dec 2026 (Tricia, M1139). It had come back on 24 Nov only as an outside
+      // London agency's packages; Tricia looked at that company's public record and chose not to send clients to it.
       { title: "The Open Championship \u00b7 St Andrews", city: "St Andrews, Scotland", airport: "EDI", airportName: "Edinburgh", start: "2027-07-13", end: "2027-07-19", dateLabel: "July 15\u201318, 2027 \u00b7 practice from the 12th", nights: 6, photo: "Old Course St Andrews Swilcan Bridge", gallery: ["St Andrews Old Course 18th green", "Rusacks St Andrews", "St Andrews West Sands beach"],
         blurb: "The 155th Open, on the Old Course \u2014 golf\u2019s oldest major, back at the home of the game for the thirty-first time.",
         guide: {
@@ -17969,7 +17918,7 @@ const ONE_LIST = {
           about: [
             "The fair the public sees opens on Thursday. The art world's week starts on Monday. Collectors holding Art Basel's First Choice cards walk Unlimited on Monday afternoon and the galleries from Tuesday morning, two days before the doors open to everyone else.",
             "Around those days runs a private programme. In 2026 Art Basel's own included lunches honoring artists, one of them at a collector's home in Riehen; a breakfast and collection visit at a private house in Basel; a tour of the Kunstmuseum's exhibition with its director; and a country dinner at Haus zum Raben hosted by Basel collectors.",
-            "None of this is sold by Art Basel. Invitations come from the fair to its patrons, from the galleries to the collectors who buy from them, and from UBS, the fair's lead partner, to its clients. If you buy from a gallery showing at the fair, or you have a banker at UBS, ask them now; it is the surest way in. One thing can be asked for from here: a FIRST CHOICE PASS, offered by Cornucopia Events, a London agent.",
+            "None of this is sold by Art Basel. Invitations come from the fair to its patrons, from the galleries to the collectors who buy from them, and from UBS, the fair's lead partner, to its clients. If you buy from a gallery showing at the fair, or you have a banker at UBS, ask them now; it is the surest way in.",
             "And the city joins in. Basel's museums time their major exhibitions to the week, works go up in the squares and courtyards of the Old Town, and a second fair for young galleries runs alongside.",
           ],
           addOnsStep: "Step 1 \u00b7 choose what you would love to do",
@@ -18020,9 +17969,6 @@ const ONE_LIST = {
           addOnDays: ["2027-06-14", "2027-06-20"],
           addOnsRemind: { date: "2027-03-15", label: "Remind me on March 15 to book these", title: "Art Basel in Basel \u2014 book the museums and tours for June", text: "One reminder for everything you added that cannot be booked yet. It goes into your calendar for March 15, 2027, with the booking links." },
           addOns: [
-            { name: "First Choice pass", kicker: "Offered by Cornucopia Events, London \u00b7 not by Art Basel", tour: "First Choice pass", noAdd: true, mail: { to: "mini@cornucopia-events.co.uk", label: "E-mail the request to Mini Vohra", subject: "Art Basel in Basel 2027 \u2014 First Choice pass \u2014 request via Voyage One", ask: { dateLabel: "The day you want to go", min: "2027-06-14", max: "2027-06-20" }, body: "Hello Mini,\n\nI would like to request an Art Basel First Choice pass for Art Basel in Basel, June 2027.\n\nDate: [DATE]\nGuests: [NUMBER]\nName: [YOUR NAME]\n\nPlease let me know availability and the confirmed price.\n\nThank you,\n[YOUR NAME]\n\n\u2014 sent from Voyage One \u00b7 voyageoneworld.com" }, link: "https://www.cornucopia-events.co.uk/art-basel-switzerland/", linkLabel: "See it at Cornucopia Events",
-              body: "First Choice is the card Art Basel gives its leading collectors, and it opens the fair two days before the public. Art Basel does not sell it. Cornucopia Events, a London hospitality company, offers one for 2027: as they list it, the preview evening, the VIP lounge and entrance, and the early VIP hours on each day of the fair.\n\nOffered by Cornucopia Events of London, and arranged and paid for with them.",
-              facts: [["Price", "\u00a33,500 per person plus VAT \u00b7 sold in pairs"], ["Arranged by", "Mini Vohra \u00b7 Cornucopia Events"]] },
             { name: "Premium+ Discovery", kicker: "Art Basel's own VIP package", noAdd: true, link: "https://www.artbasel.com/basel/buy-tickets", linkLabel: "Art Basel tickets",
               body: "Art Basel's own package. In 2024 it included entry to the Vernissage on the Wednesday evening, a four-day pass with the Collectors Lounge, a VIP guided tour and private walk-throughs of the fair, visits to artists' studios and to a private collection, and an invitation to an Art Basel evening.\n\nIt comes from Art Basel itself, and nothing for 2027 has been published. Most people at the preview days, the Monday to Wednesday before the public opening that same week, are invited by a gallery they buy from, or by UBS.",
               facts: [["2027", "Not yet published by Art Basel"]] },
@@ -18065,56 +18011,8 @@ const ONE_LIST = {
           ],
           handoff: "Plan this trip opens your base for the fair \u2014 your fair days, your hotel, the tables and the museums you added \u2014 with flights into Zurich. Fair tickets are bought from Art Basel; everything else you book here.",
         } },
-      // ART BASEL MIAMI BEACH (Tricia, M1119, 24 Nov 2026): back on the site, now that Cornucopia Events
-      // offers a First Choice pass and the week's parties (their page, read 24 Nov 2026). It was replaced
-      // by Basel on 12 Nov because the preview is by invitation and the public days need no help; this
-      // page is built on what can be asked for. Art Basel has not announced 2027's dates: the fair has
-      // run the first Friday to Sunday of December (5–7 in 2025, 4–6 in 2026), so 3–5 December 2027 is
-      // shown as expected. Cornucopia's party list carries 2025's calendar, so it is given as 2025's.
-      { title: "Art Basel Miami Beach", city: "Miami", airport: "MIA", airportName: "Miami International", start: "2027-12-01", end: "2027-12-06", dateLabel: "December 2027 \u00b7 expected December 3\u20135, to be confirmed by Art Basel", nights: 4, photo: "Miami Beach Convention Center", gallery: ["Miami Beach Convention Center", "P\u00e9rez Art Museum Miami", "Rubell Museum Miami"],
-        blurb: "Miami Art Week: the fair at the Convention Center, four more around it, and the parties every night.",
-        guide: {
-          cur: "\u00a3",
-          flow: "steps",
-          addOnsFirst: true,
-          aboutTitle: "The week",
-          about: [
-            "For one week in December the art world moves to Miami Beach. The fair fills the Convention Center with more than 275 galleries; four more fairs run around it; and every night there is a party the city is trying to get into.",
-            "The fair opens to its collectors first. In 2026 the invitation-only preview ran for two days before the public ones. Those cards are given by Art Basel and the galleries, not sold by them. Two things can be asked for from here, both offered by Cornucopia Events of London: a FIRST CHOICE PASS, and a place at the week's parties.",
-          ],
-          addOnsTitle: "What to ask for, and what to see",
-          addOnsStep: "Step 1 \u00b7 choose what you would love to do",
-          addOnsIntro: "Add anything here and it arrives in your trip and on your request.",
-          addOns: [
-            { name: "First Choice pass", kicker: "Offered by Cornucopia Events, London \u00b7 one pass admits two", tour: "First Choice pass", link: "https://www.cornucopia-events.co.uk/art-basel-miami/", linkLabel: "See it at Cornucopia Events",
-              body: "First Choice is the card that opens the fair before the public. As Cornucopia lists it: the VIP cocktail party and preview night the evening before the public opening, the VIP entrance, the VIP lounge with food and drinks all day, the Art Basel Collectors Lounge, admission to Design Miami, and the booklet of the week's events that comes with the card.\n\nOffered by Cornucopia Events of London, and arranged and paid for with them.",
-              facts: [["Price", "\u00a34,999 for two guests, plus VAT"], ["Sold", "As a pass for two; not singly"]] },
-            { name: "A place at the parties", kicker: "Every night of the week \u00b7 by guest list", tour: "A place at the parties", link: "https://www.cornucopia-events.co.uk/art-basel-miami/", linkLabel: "See it at Cornucopia Events",
-              body: "Miami's week is as much the nights as the fair: magazine and fashion-house parties in mansions, hotels, a private-jet hangar. Cornucopia sells places at them. In 2025 its list ran from the Pucci fun fair and Highsnobiety's opening pool party to Ocean Drive's Art of the Party at the Fontainebleau, Lamborghini's night in a hangar, Keinemusik at Island Gardens with backstage access, and a gala at Soho Beach House. The line-up is new each year; add this, and say on your request which nights you want.\n\nOffered by Cornucopia Events of London, and arranged and paid for with them.",
-              facts: [["In 2025", "\u00a32,999 to \u00a36,999 per person, plus VAT"], ["2027 line-up", "Announced nearer the week"]] },
-            { name: "Design Miami", tour: "Design Miami", compact: true, groupTitle: "Also on, all week", line: "The collectible-design fair beside the Convention Center. The First Choice pass includes it." },
-            { name: "Untitled Art", tour: "Untitled Art", compact: true, line: "The fair in a tent on the sand, at Ocean Drive and 12th Street." },
-            { name: "NADA Miami", tour: "NADA Miami", compact: true, line: "The young galleries' fair, at Ice Palace Studios in Wynwood." },
-            { name: "Art Miami", tour: "Art Miami", compact: true, line: "The city's longest-running fair, with its sister fair Context, at One Herald Plaza downtown." },
-            { name: "P\u00e9rez Art Museum Miami", tour: "P\u00e9rez Art Museum Miami", compact: true, line: "Herzog & de Meuron's museum on Biscayne Bay, in Museum Park." },
-            { name: "Rubell Museum", tour: "Rubell Museum", compact: true, line: "One of the great private collections of contemporary art, in Allapattah." },
-          ],
-          stayWord: "hotel",
-          stay: [],
-          stayCollection: "Miami",
-          stayStep: "Step 2 \u00b7 choose your hotel",
-          stayNote: "The fair and most of the week are on Miami Beach. Choose any hotel from our Miami list, or search one you love by name.",
-          planStep: "Step 3 \u00b7 build your trip", moreTitle: "Good to know",
-          broker: { who: "Mini Vohra", first: "Mini", firm: "Cornucopia Events", city: "London", email: "mini@cornucopia-events.co.uk", eventName: "Art Basel Miami Beach", addOns: true, title: "Request what you chose", unit: "places", seatsLabel: "Guests", pairs: false, seatsDefault: 2,
-            intro: "The pass and the parties are arranged by Mini Vohra at Cornucopia Events in London. Add what you want here; once you build your trip, one tap sends her the request with everything filled in.",
-            replyLine: "Your request goes to Mini Vohra at Cornucopia Events in London, who replies with availability and the confirmed price.",
-            closing: "Please let me know availability and the confirmed price." },
-          notes: [
-            "In 2026 the fair's public days were December 4 to 6, from 11 am to 6 pm, with the invitation-only preview on December 2 and 3.",
-            "Art Basel has not yet announced its 2027 dates. The fair has run the first Friday to Sunday of December.",
-          ],
-          handoff: "Next, in the trip builder: your dates, your Miami hotel, your flights, and the request for what you chose, written and ready to send.",
-        } },
+      // ART BASEL MIAMI BEACH was removed again 6 Dec 2026 (Tricia, M1139). It had come back on 24 Nov only for an
+      // outside London agency's pass and parties; without them the preview is by invitation and the public days need no help.
       { title: "Venice Biennale", city: "Venice", airport: "VCE", airportName: "Venice Marco Polo", start: "2027-05-05", end: "2027-05-10", dateLabel: "Opening week \u00b7 May 6\u20138, 2027", nights: 5, photo: "Venice Biennale Giardini pavilion", gallery: ["Venice Arsenale Biennale", "Venice Giardini Biennale pavilions", "Venice palazzo Grand Canal"],
         blurb: "One city, two extraordinary Biennales \u2014 art or architecture, in alternating years. Go in opening week, when the whole of Venice becomes the exhibition.",
         guide: {
