@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1145";
+const BUILD = "M1147";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -18020,7 +18020,7 @@ const ONE_LIST = {
           // the last one published. Facts as read 22 Nov 2026 (venetianheritage.eu 2024 press release, Cabana, Elle).
           aboutTitle: "Venice in 2027",
           about: [
-            "THE 20TH ARCHITECTURE BIENNALE opens in May 2027. The pre-opening days are 6\u20137 May, and it is open to the public from 8 May to 21 November, curated by Wang Shu and Lu Wenyu. It is a world\u2019s fair for ideas about how we will build and live: countries make their own national pavilions in the Giardini and the Arsenale, the curators make the central exhibition, and palazzi, foundations and churches across the city fill with official Collateral Events. Go in opening week if you can, for four or five nights, when the whole city is the exhibition.",
+            "THE 20TH ARCHITECTURE BIENNALE opens in May 2027. The pre-opening days are 6\u20137 May, and it is open to the public from 8 May to 21 November, curated by Wang Shu and Lu Wenyu. It is a world\u2019s fair for ideas about how we will build and live: countries make their own national pavilions in the Giardini and the Arsenale, the curators make the central exhibition, and palazzi, foundations and churches across the city fill with official Collateral Events. Go in opening week if you can, for four or five nights, when the whole city is the exhibition. BOOK THE HOTEL NOW: when we looked on 7 December 2026, the pre-opening nights of 5\u20137 May were already gone at some of our Grand Canal hotels. Arriving on 8 May or later opens more of them.",
           ],
           // M1144 (7 Dec 2026, Tricia): the order she asked for \u2014 Art or architecture first, then
           // Venice in 2027, then Venice in 2028, then the three boxes with no heading. "Where the
@@ -18042,9 +18042,9 @@ const ONE_LIST = {
               facts: [["Next", "2028 \u00b7 date not yet announced"], ["Last published price \u00b7 2024", "\u20ac2,000 the ball \u00b7 \u20ac10,000 the weekend"]],
               remind: { date: "2028-03-21", label: "Remind me on March 21, 2028", title: "Venetian Heritage \u2014 the 2028 Biennale ball", why: "The 2024 ball was announced in the spring of that year. We suggest looking on 21 March 2028, as spring begins.", url: "https://www.venetianheritage.eu/" } },
             { name: "The Art Biennale \u00b7 2028", kicker: "The next one \u00b7 dates not yet announced", tour: "Art Biennale 2028", noAdd: true, link: "https://www.labiennale.org/en", linkLabel: "La Biennale",
-              body: "The Art Biennale is the one for contemporary art and collecting, with the more glamorous opening week, and it returns in 2028. La Biennale has not announced its dates. Opening-week rooms in Venice go a year ahead, so the middle of 2027 is the time to look.",
+              body: "The Art Biennale is the one for contemporary art and collecting, with the more glamorous opening week, and it returns in 2028. La Biennale has not announced its dates; recent ones have opened in late April or May. THE HOTEL IS THE FIRST THING TO BOOK, and most hotels open their rooms about a year ahead, so the middle of 2027 is the time.",
               facts: [["Next", "2028 \u00b7 dates not yet announced"]],
-              remind: { date: "2027-06-01", label: "Remind me on June 1, 2027", title: "Venice Art Biennale 2028 \u2014 look for the dates and the hotel", why: "We suggest looking on 1 June 2027, about a year ahead.", url: "https://www.labiennale.org/en" } },
+              remind: { date: "2027-06-01", label: "Remind me to book the hotel \u00b7 June 1, 2027", title: "Venice Art Biennale 2028 \u2014 book the hotel", why: "A reminder for 1 June 2027 to check the 2028 dates and book the hotel, about a year ahead.", url: "https://www.labiennale.org/en" } },
           ],
           daysTitle: "Art or architecture?",
           daysIntro: "Venice holds two great exhibitions in alternating years, built the same way. THE ARCHITECTURE BIENNALE, 2027\u2019s, is for anyone who loves buildings and cities. THE ART BIENNALE, for contemporary art, collecting and galleries, returns in 2028. Neither is better.",
@@ -18085,7 +18085,7 @@ stepsTitle: "What a Biennale day actually feels like",
           ],
           beyondTitle: "Book the experience",
           beyond: [
-            { name: "1 \u00b7 Hotel", note: "First. Opening-week rooms matter far more than the inexpensive ticket. Our Venice hotels open when you click Build this trip, at the foot of this page." },
+            { name: "1 \u00b7 Hotel", note: "First. Opening-week rooms matter most! When we looked on 7 December 2026, the nights of 5\u20137 May were already gone at some of our Grand Canal hotels, and arriving on 8 May or later opened more of them. Our Venice hotels open when you click Build this trip, at the foot of this page." },
             { name: "2 \u00b7 Biennale tickets", note: "Online only, from La Biennale. The ticket section above shows the current state \u2014 release date to be announced, on sale from a date, or on sale now \u2014 and the one action that fits it. The 3-day ticket suits opening week." },
             { name: "3 \u00b7 Opening-week access", tag: "Pre-opening 6\u20137 May \u00b7 public 8 May", note: "An ordinary ticket is not pre-opening access. The doors that can be asked to open: a national pavilion\u2019s invitation; a museum or gallery you have a relationship with; a foundation membership or patron program; an architecture or design affiliation; a sponsor; your hotel concierge; a private invitation. Tell us which of these you have and we suggest the avenue. Never guaranteed." },
             { name: "4 \u00b7 A private guide", tag: "Highly recommended", note: "The Biennale is enormous. An exceptional architecture expert helps you find the most interesting pavilions, installations and ideas rather than trying to see everything. Ask your hotel concierge to arrange a highly qualified private guide \u2014 that is the route, not the Biennale\u2019s own tour desk." },
@@ -24118,7 +24118,12 @@ function HotelPicker({ city, nights, pick, upd, fromExperience, eventStay, event
   useEffect(() => { setShowOthers(false); }, [city, chosenName]);
   const favChosen = chosenName ? areaFavs.filter((s) => dnrm(s.name) === chosenName) : [];
   const favRest = chosenName ? areaFavs.filter((s) => dnrm(s.name) !== chosenName) : areaFavs;
-  const collapse = !!fromExperience && favChosen.length > 0 && !showOthers;
+  // M1146 (7 Dec 2026, Tricia): "I clicked compare but there is no way to see the other hotels."
+  // Arriving from an experience, a chosen hotel folds the rest of its tier away. Ticking Compare
+  // on it now unfolds them (there is nothing to compare it with otherwise), and so does tapping
+  // its own tier chip, which used to do nothing while the other tiers opened.
+  const [cmp, setCmp] = useState([]);
+  const collapse = !!fromExperience && favChosen.length > 0 && !showOthers && !cmp.length;
   const favOrdered = collapse ? favChosen : [...favChosen, ...favRest];
   // THE LOCK NOW COVERS EVERY TIER. Ultra Luxury was always curated-only; Luxury and Best used
   // to be filled from the live Google feed, tiered by a star class synthesised from price band
@@ -24140,7 +24145,6 @@ function HotelPicker({ city, nights, pick, upd, fromExperience, eventStay, event
   const chosen = pick.stay || null;
   const [openList, setOpenList] = useState(false);
   // COMPARE (M1122): up to three hotels, kept while the client moves between tiers and areas.
-  const [cmp, setCmp] = useState([]);
   const [cmpOpen, setCmpOpen] = useState(false);
   useEffect(() => { setCmp([]); setCmpOpen(false); }, [city]);
   const cmpHas = (s) => cmp.some((x) => dnrm(x.name) === dnrm(s.name));
@@ -24180,7 +24184,7 @@ function HotelPicker({ city, nights, pick, upd, fromExperience, eventStay, event
   // where they have content — fall to the first tier that has some, not to Luxury by reflex.
   useEffect(() => { if (level === "Best" && !showBest) setLevel(firstTier); if (level === "ExpLux" && !expHas) setLevel(firstTier); if (level === "ExpLodge" && !lodgeHas) setLevel(firstTier); }, [showBest, expHas, lodgeHas, level, firstTier]);
   const collapsed = !!chosen && !openList;
-  const showLevel = (l) => { setLevel(l); setOpenList(true); };
+  const showLevel = (l) => { setLevel(l); setOpenList(true); setShowOthers(true); };
   const eventPicks = (eventStay || []).map((e) => { const f = (lookup(FAVORITES, city) || []).find((x) => dnrm(x.name) === dnrm(e.name)); return f ? { ...f, note: e.note, area: e.area || f.area, tag: e.tag } : null; }).filter(Boolean);
   const pickedName = pick.stay ? dnrm(pick.stay.name || "") : "";
   const allBestAvailable = favs.length > 0 && favs.every((h) => h.bestAvailable);
@@ -24233,7 +24237,7 @@ function HotelPicker({ city, nights, pick, upd, fromExperience, eventStay, event
             onClick={() => upd({ stay: sel ? null : { level: tierOf(s.name), name: s.name, nightly: s.rate || null, band: s.area || null, estimated: true, id: null, contact: s.contact || null, site: s.contact && s.contact.web ? "https://" + s.contact.web.replace(/^https?:\/\//, "") : null } })} /></div>); })}
       </div>
       {cmpBar(true)}
-      {fromExperience && favChosen.length && favRest.length ? (
+      {fromExperience && favChosen.length && favRest.length && !cmp.length ? (
         <button onClick={() => setShowOthers(!showOthers)} style={{ marginTop: 12, background: "none", border: `1px solid ${t.line}`, borderRadius: 999, padding: "9px 18px", color: t.inkSoft, fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
           {showOthers ? "Hide the other options" : `See the other ${favRest.length} ${favRest.length === 1 ? "option" : "options"} in ${bareCity(city)}`}
         </button>) : null}
