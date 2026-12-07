@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1143";
+const BUILD = "M1144";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -18021,11 +18021,17 @@ const ONE_LIST = {
           aboutTitle: "Venice in 2027",
           about: [
             "THE 20TH ARCHITECTURE BIENNALE opens in May 2027. The pre-opening days are 6\u20137 May, and it is open to the public from 8 May to 21 November, curated by Wang Shu and Lu Wenyu. It is a world\u2019s fair for ideas about how we will build and live: countries make their own national pavilions in the Giardini and the Arsenale, the curators make the central exhibition, and palazzi, foundations and churches across the city fill with official Collateral Events. Go in opening week if you can, for four or five nights, when the whole city is the exhibition.",
+          ],
+          // M1144 (7 Dec 2026, Tricia): the order she asked for \u2014 Art or architecture first, then
+          // Venice in 2027, then Venice in 2028, then the three boxes with no heading. "Where the
+          // money goes" is dropped.
+          introFirst: true,
+          about2Title: "Venice in 2028",
+          about2: [
             "THE GREAT BALL OF THE BIENNALE IS IN 2028, WITH THE ART BIENNALE. Venetian Heritage gives it at the opening of each Art Biennale, with Dior as its partner. In 2024 the weekend ran four days: breakfast at the Ca' d'Oro, a dinner with Schiaparelli at Palazzo Contarini degli Scrigni, a concert in St Mark's Basilica followed by dinner at Diane von Furstenberg's, and on the Saturday THE NAUMACHIA BALL in the Arsenale Vecchio, the Italian Navy's headquarters, opened for the night. Dior hung the walls in ruby and emerald velvet, swagged the ceiling like sails, and set three long tables under gold-dusted Murano chandeliers, with wooden gondolas crossing mirrors down the middle. There were 460 guests, among them Delphine Arnault, Maria Grazia Chiuri, Peter Marino, Beatrice Borromeo and Pierre Casiraghi. In 2026 THE VENETIAN HERITAGE BALL fell on the Saturday of opening week: a room of deep green, gold and candlelight, with metallic palms rising over the long tables.",
-            "WHERE THE MONEY GOES: into Venice itself. The 2024 and 2026 balls paid toward the restoration of the Ca' d'Oro, the Gothic palace and museum on the Grand Canal; 2024's also toward the Porta Magna, the great gate of the Arsenale.",
           ],
           addOnsFirst: true,
-          addOnsTitle: "2027, and what comes after",
+          addOnsTitle: "",
           addOns: [
             { name: "The Architecture Biennale \u00b7 tickets", kicker: "Open 8 May to 21 November 2027", tour: "Architecture Biennale tickets", noAdd: true, link: "https://www.labiennale.org/en/architecture/2027/information", linkLabel: "La Biennale \u00b7 2027",
               body: "Tickets are sold by La Biennale, online only, and 2027's are not on sale yet.",
@@ -18047,7 +18053,7 @@ const ONE_LIST = {
           stayCollection: "Venice",
           stayLead: "1 \u00b7 Book your hotel \u2014 first",
           stayNote: "THE HOTEL MATTERS FAR MORE THAN THE TICKET. The exhibition ticket costs a few euros; opening-week rooms in Venice are the scarce thing, and they go a year ahead. Our Venice hotels, every one at the standard \u2014 and we do not lower it to be nearer the Giardini, because a water taxi makes everywhere near. Arrive at Marco Polo and take a PRIVATE WATER TAXI STRAIGHT TO THE HOTEL DOOR; that is part of the experience, not a transfer.",
-          ticketsTitle: "2 \u00b7 Buy your Biennale tickets",
+          ticketsTitle: "Tickets for 2027",
           tickets: "Tickets are sold by La Biennale, online only. WHICH TICKET: if you are visiting the Giardini and the Arsenale across two or three days \u2014 which is the plan \u2014 the 3-DAY TICKET, assuming 2027 keeps the 2025 structure. Visiting once, the standard admission. Staying longer and returning, the weekly pass. Accreditation is not the place to start.",
           ticketBands: [
             { label: "Single admission", price: "\u20ac25 in 2025 \u00b7 2027 to be announced" },
@@ -18079,7 +18085,7 @@ stepsTitle: "What a Biennale day actually feels like",
           ],
           beyondTitle: "Book the experience",
           beyond: [
-            { name: "1 \u00b7 Hotel", note: "First. Opening-week rooms matter far more than the inexpensive ticket. Our Venice hotels are above \u2014 and in Build this trip." },
+            { name: "1 \u00b7 Hotel", note: "First. Opening-week rooms matter far more than the inexpensive ticket. Our Venice hotels open when you click Build this trip, at the foot of this page." },
             { name: "2 \u00b7 Biennale tickets", note: "Online only, from La Biennale. The ticket section above shows the current state \u2014 release date to be announced, on sale from a date, or on sale now \u2014 and the one action that fits it. The 3-day ticket suits opening week." },
             { name: "3 \u00b7 Opening-week access", tag: "Pre-opening 6\u20137 May \u00b7 public 8 May", note: "An ordinary ticket is not pre-opening access. The doors that can be asked to open: a national pavilion\u2019s invitation; a museum or gallery you have a relationship with; a foundation membership or patron program; an architecture or design affiliation; a sponsor; your hotel concierge; a private invitation. Tell us which of these you have and we suggest the avenue. Never guaranteed." },
             { name: "4 \u00b7 A private guide", tag: "Highly recommended", note: "The Biennale is enormous. An exceptional architecture expert helps you find the most interesting pavilions, installations and ideas rather than trying to see everything. Ask your hotel concierge to arrange a highly qualified private guide \u2014 that is the route, not the Biennale\u2019s own tour desk." },
@@ -20215,7 +20221,7 @@ function OneList({ onPick, onBack, onHome, initial }) {
         {addWin.map((d) => { const sel = s.date === d; return <button key={d} type="button" onClick={() => setAddSel((prev) => (prev[a.name] ? { ...prev, [a.name]: { ...prev[a.name], date: sel ? "" : d } } : prev))} style={{ padding: "7px 12px", borderRadius: 999, fontSize: 13, fontFamily: font.ui, cursor: "pointer", border: `1.5px solid ${sel ? t.brass : (dark ? "rgba(255,255,255,.45)" : t.line)}`, background: sel ? t.brass : (dark ? "transparent" : t.white), color: sel ? t.ink : (dark ? t.paper : t.ink), fontWeight: sel ? 700 : 500 }}>{niceDay(d)}</button>; })}
       </div>); };
     const addOnsSec = g && g.addOns && g.addOns.length ? (<div>
-            {secHead(g.addOnsTitle || "Around the event")}
+            {g.addOnsTitle === "" ? null : secHead(g.addOnsTitle || "Around the event")}
             {g.addOnsStep ? <div style={secTitle}>{g.addOnsStep}</div> : null}
             {g.addOnsIntro ? <div style={{ fontSize: 15, color: t.inkSoft, lineHeight: 1.6, marginBottom: 14, textAlign: "center" }}>{g.addOnsIntro}</div> : null}
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -20308,11 +20314,13 @@ function OneList({ onPick, onBack, onHome, initial }) {
         {g ? (<>
           {/* An optional narrative opener: what this event actually IS, before we ask anyone to
               choose anything. Only renders when the event supplies it, so nothing else changes. */}
+          {g.introFirst && g.daysIntro ? (<div>{secHead(L.daysTitle)}{proseBlock(g.daysIntro, { fontSize: 15.5, color: t.inkSoft, lineHeight: 1.65 })}</div>) : null}
           {g.about ? (<div>{secHead(g.aboutTitle || "The festival")}<div style={{ display: "flex", flexDirection: "column", gap: 13 }}>{g.about.map((x, k) => (<div key={k} style={{ fontSize: 15.5, color: t.inkSoft, lineHeight: 1.68 }}>{x}</div>))}</div></div>) : null}
+          {g.about2 ? (<div>{secHead(g.about2Title || "")}<div style={{ display: "flex", flexDirection: "column", gap: 13 }}>{g.about2.map((x, k) => (<div key={k} style={{ fontSize: 15.5, color: t.inkSoft, lineHeight: 1.68 }}>{x}</div>))}</div></div>) : null}
           {g.addOnsFirst ? addOnsSec : null}
             {/* An experience with no day picks still has an argument to make. Branches A and B
                 render daysIntro themselves; this covers the third, where it used to vanish. */}
-            {!picks && g.daysIntro ? (<div style={{ marginBottom: 18 }}>{secHead(L.daysTitle)}{proseBlock(g.daysIntro, { fontSize: 15.5, color: t.inkSoft, lineHeight: 1.65 })}</div>) : null}
+            {!picks && g.daysIntro && !g.introFirst ? (<div style={{ marginBottom: 18 }}>{secHead(L.daysTitle)}{proseBlock(g.daysIntro, { fontSize: 15.5, color: t.inkSoft, lineHeight: 1.65 })}</div>) : null}
             {g.flow === "steps" ? null : baseSec}
           {picks && g.choiceBoxes && picks.length === 1 && picks[0].tiers ? (<div>
             {/* M1113 (23 Nov 2026, Tricia): one event, a couple of ways to do it. No day to tap first:
