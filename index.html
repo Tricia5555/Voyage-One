@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1139";
+const BUILD = "M1141";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -16116,7 +16116,7 @@ function VoyageOne() {
       .concat((ev.addOns || []).filter((a) => a && a.kind !== "dine").map((a) => ({ name: a.name, price: null, date: a.date || "", fromPage: true })));   // prices on the page are in the venue's currency; the trip total is in dollars, so none is carried
     // M1055: THE TABLES CHOSEN ON AN EXPERIENCE PAGE NOW REACH THE TRIP. The page's own shortlist
     // (Cannes, the Palio, Art Basel\u2026) was shown in "Your package so far" and then dropped at
-    // Plan this trip. Universal: every experience with a dine list.
+    // Build this trip. Universal: every experience with a dine list.
     const pageDines = (ev.dining || []).concat((ev.addOns || []).filter((a) => a && a.kind === "dine")).filter((x) => x && x.name && !seededDines.some((y) => y.name === x.name)).map((x) => ({ name: x.name, level: "Destination", date: "", price: null }));
     if (depart && ret) setDates({ depart, ret });
     // SEARCHING THE WHOLE JOURNEY AS ONE FLIGHT COLLAPSES THE CHOICE OF AIRLINE. Miami to El
@@ -16124,7 +16124,7 @@ function VoyageOne() {
     // that operates BOTH the long-haul and the domestic leg and so is the only one able to ticket
     // it end to end. Split the journey at the gateway and the long-haul opens up to every airline
     // that flies it, while the short leg is a separate, cheap, frequent hop.
-    // So an experience can declare a VIA stop, and Plan this trip seeds it as a real first
+    // So an experience can declare a VIA stop, and Build this trip seeds it as a real first
     // destination with its own night and its own flight search, rather than as advice nobody acts on.
     const viaStop = ev.via ? [{ id: newId(), city: ev.via.city, air: ev.via.air, fromExperience: true, mode: "full", nights: ev.via.nights || 1, days: 2, arriveBy: "Flight",
       pick: { flight: null, ff: "", stay: null, dines: [], tours: [], spas: [], sports: [], exploreMode: "", stops: [] } }] : [];
@@ -16919,7 +16919,7 @@ const ONE_LIST = {
             "WHERE TO STAY. Lytham St Annes has no hotel on the Voyage One list. Your request to Sophie Walker asks what she can suggest close to the course, and in the trip builder you can add any hotel by name.",
             "THE DATES ARE LATER THAN USUAL. Open week is 30 July to 6 August 2028; the championship rounds are Thursday 3 to Sunday 6 August.",
           ],
-          handoff: "Plan this trip opens LYTHAM ST ANNES for six nights, Tuesday to Monday, with flights into Manchester and the request for your tickets and hospitality, written and ready to send to Sophie Walker @ Sporting Agenda.",
+          handoff: "Build this trip opens LYTHAM ST ANNES for six nights, Tuesday to Monday, with flights into Manchester and the request for your tickets and hospitality, written and ready to send to Sophie Walker @ Sporting Agenda.",
         } },
     ],
     "Tennis": [
@@ -17353,7 +17353,7 @@ const ONE_LIST = {
             "OFFICIAL TICKETS ONLY \u2014 Churchill Downs, or Derby Experiences for a package. No brokers.",
             "STAY TO MONDAY if you can. Sunday afternoon at Louisville airport is the whole Derby leaving at once.",
           ],
-          handoff: "Plan this trip opens LOUISVILLE for four nights, Wednesday to Sunday, with flights into Louisville. The lodging is booked by you direct \u2014 or availability requested at Hermitage Farm. Tickets are official, from Churchill Downs or through Derby Experiences. Barnstable Brown is a request, never a promise.",
+          handoff: "Build this trip opens LOUISVILLE for four nights, Wednesday to Sunday, with flights into Louisville. The lodging is booked by you direct \u2014 or availability requested at Hermitage Farm. Tickets are official, from Churchill Downs or through Derby Experiences. Barnstable Brown is a request, never a promise.",
         } },
       { title: "London - A Royal Ascot Experience", tripName: "Royal Ascot Experience", slug: "royal-ascot", city: "London", airport: "LHR", airportName: "London Heathrow", start: "2027-06-15", end: "2027-06-20", dateLabel: "June 15–19, 2027", nights: 5, photo: "/images/ascot-gate.jpg", gallery: ["/images/ascot-gate.jpg", "/images/ascot-parade-ring.jpg", "/images/ascot-ladies-day.jpg", "/images/ascot-carriage.jpg"], blurb: "Morning coats and the Royal Enclosure — Britain's grandest week of racing, the King up the straight in the Royal Procession.", heroContain: true, bandW: "min(74vw, 640px)", guide: {
         cur: "£",
@@ -17523,7 +17523,7 @@ const ONE_LIST = {
           beyond: [
             { name: "The Triple Crown", note: "Tortugas in September and Hurlingham in October come first \u2014 Hurlingham, the old English club, is the quieter and more beautiful ground, and a client in Buenos Aires in October should go." },
             { name: "La Bamba de Areco", note: "The estancia we carry, an hour and a half into the pampas at San Antonio de Areco \u2014 polo ponies bred on the place, a lesson and a chukka, and a night in the house. The best way to play." },
-            { name: "Onward", note: "Mendoza for the wine, Iguaz\u00fa for the falls, Patagonia for the end of the world \u2014 all a flight from Buenos Aires and all in Plan this trip." },
+            { name: "Onward", note: "Mendoza for the wine, Iguaz\u00fa for the falls, Patagonia for the end of the world \u2014 all a flight from Buenos Aires and all in Build this trip." },
           ],
           notes: [
             "THE FINAL IS SATURDAY 12 DECEMBER 2026, at four. Everything else moves; that does not.",
@@ -17532,7 +17532,7 @@ const ONE_LIST = {
             "PLAY. A day at an estancia with a stick in your hand is what makes the final make sense.",
             "IT RAINS IN THE SPRING. Matches slip a day or two; keep the days around the final free.",
           ],
-          handoff: "Plan this trip opens BUENOS AIRES for five nights, Wednesday to Sunday, with the Recoleta hotels, our tables, flights into Ezeiza and VIPClub\u2019s pass. Tickets from the AAP when the sale opens \u2014 the reminder is on the card. The estancia day and the city are built in.",
+          handoff: "Build this trip opens BUENOS AIRES for five nights, Wednesday to Sunday, with the Recoleta hotels, our tables, flights into Ezeiza and VIPClub\u2019s pass. Tickets from the AAP when the sale opens \u2014 the reminder is on the card. The estancia day and the city are built in.",
         } },
     ],
     "Fútbol": [
@@ -17614,7 +17614,7 @@ const ONE_LIST = {
             "OFFICIAL HOSPITALITY IS THE VOYAGE ONE ROUTE. Certainty, seating, a complete matchday.",
             "SUNDAY BELONGS TO THE FINAL. No conflicting reservation.",
           ],
-          handoff: "When FIFA announces the final city, Plan this trip opens it for four nights, Thursday to Monday, with our hotels there, our tables, flights and the transfer. Hospitality and tickets from FIFA when released; the reminders are on this page.",
+          handoff: "When FIFA announces the final city, Build this trip opens it for four nights, Thursday to Monday, with our hotels there, our tables, flights and the transfer. Hospitality and tickets from FIFA when released; the reminders are on this page.",
         } },
       { title: "UEFA Champions League Final", city: "Madrid", airport: "MAD", airportName: "Madrid-Barajas", start: "2027-06-03", end: "2027-06-07", dateLabel: "Saturday June 5, 2027", nights: 4, photo: "Estadio Metropolitano Madrid night", gallery: ["Champions League trophy", "Madrid Gran Via evening", "Estadio Metropolitano exterior"],
         blurb: "Europe\u2019s biggest club football night. One match, two of Europe\u2019s greatest clubs, Madrid, and the trophy.",
@@ -17698,7 +17698,7 @@ const ONE_LIST = {
             "SATURDAY BELONGS TO THE MATCH. No formal dinner, no elaborate lunch, nothing that fights the hospitality timing.",
             "YOUR REQUEST GOES TO CHRIS JONES @ SPORTING AGENDA from the trip page; he replies with what is available and the price.",
           ],
-          handoff: "Plan this trip opens MADRID for four nights, Thursday to Monday, with our Madrid hotels, our tables, flights into Barajas and Aena\u2019s VIP service. On the trip page you choose how you want to experience the final, and one tap sends the request to Chris Jones @ Sporting Agenda in London. Matchday transport is arranged once access is confirmed.",
+          handoff: "Build this trip opens MADRID for four nights, Thursday to Monday, with our Madrid hotels, our tables, flights into Barajas and Aena\u2019s VIP service. On the trip page you choose how you want to experience the final, and one tap sends the request to Chris Jones @ Sporting Agenda in London. Matchday transport is arranged once access is confirmed.",
         } },
       { title: "The FA Cup Final 2027", city: "London", airport: "LHR", airportName: "London Heathrow", start: "2027-05-22", end: "2027-05-23", dateLabel: "Saturday May 22, 2027", nights: 3, photo: "Wembley Stadium arch London", gallery: ["Wembley Stadium arch London", "Olympic Way Wembley Park", "Wembley Stadium"], blurb: "The FA Cup Final — a British sporting tradition. The oldest national football competition in the world, resolved each May beneath the arch at Wembley, before some 90,000 spectators.", guide: {
         // THE FA CUP FINAL 2027 (Tricia, M1052, 6 Nov 2026): one event, two hospitality packages,
@@ -17811,7 +17811,7 @@ const ONE_LIST = {
               why: (pr) => pr.watch === "boat" ? "A YACHT IN THE SPECTATOR FLEET for race days \u2014 the premier way to see it: a floating grandstand, hotel and restaurant in one, with the AC75s passing close enough to hear the foils. Private vessels must register for the designated spectator zones; the official fleet, if the Cup sells one, comes when the programme is published. Arranged through the hotel or a vetted charter house; charter pricing." : pr.watch === "shore" ? "OFFICIAL HOSPITALITY on the waterfront \u2014 the Louis Vuitton facility at the top, the hospitality lounge below it, the grandstand for the view alone \u2014 from the America\u2019s Cup when the 2027 programme is published; the categories and prices appear here then." : "A BAY-FACING ROOM AT THE VESUVIO and the Lungomare below it \u2014 the course is in front of the hotel, and the fan zone is a walk. Free, and the way Neapolitans will watch.",
               links: [{ label: "The 38th America\u2019s Cup \u2014 official", url: "https://38th.americascup.com/" }] },
             { key: "days", title: "Race days and the days between", cta: "Plan the days", bookable: false, day: 1, icon: "trophy",
-              why: (pr) => pr.when === "lvc" ? "The Louis Vuitton Cup runs from 22 May to 4 July with racing most days in the round robins, then the semi-finals and the final; the opening weekend of fleet racing, 22\u201323 May, is history \u2014 seven AC75s on one course \u2014 and the one to see. Your dates move to it in Plan this trip." : pr.when === "both" ? "For a first Cup we suggest THE MATCH \u2014 it is the final, and Luna Rossa may be in it. For a sailor who wants racing every day and a quieter Naples, the LOUIS VUITTON CUP\u2019s opening weekend. Both are the same course from the same hotel." : "The Match is first to seven: two races a day on race days, from Saturday 10 July, with reserve days built in. Racing is typically early afternoon and a day can be lost to wind. Keep the days between for Capri, Pompeii, the coast." },
+              why: (pr) => pr.when === "lvc" ? "The Louis Vuitton Cup runs from 22 May to 4 July with racing most days in the round robins, then the semi-finals and the final; the opening weekend of fleet racing, 22\u201323 May, is history \u2014 seven AC75s on one course \u2014 and the one to see. Your dates move to it in Build this trip." : pr.when === "both" ? "For a first Cup we suggest THE MATCH \u2014 it is the final, and Luna Rossa may be in it. For a sailor who wants racing every day and a quieter Naples, the LOUIS VUITTON CUP\u2019s opening weekend. Both are the same course from the same hotel." : "The Match is first to seven: two races a day on race days, from Saturday 10 July, with reserve days built in. Racing is typically early afternoon and a day can be lost to wind. Keep the days between for Capri, Pompeii, the coast." },
             { key: "capri", title: "Capri and the coast", cta: "Add a day across the bay", optional: true, bookable: false, day: 2, icon: "trophy",
               why: "Forty minutes by hydrofoil from the Molo Beverello: Capri for the day or a night at J.K. Place; Positano and Ravello a little further. Pompeii is half an hour by car. Naples itself \u2014 the Archaeological Museum, Spaccanapoli, the pizza \u2014 is the other half of the trip." },
             { key: "transport", title: "Getting around", cta: "Add transport", bookable: false, day: 0, icon: "car",
@@ -17840,7 +17840,7 @@ const ONE_LIST = {
             { name: "Luna Rossa at home", note: "The Italian challenger has never sailed a Cup in Italy. If it reaches the Match, Naples will be something else entirely." },
             { name: "The 39th America\u2019s Cup \u2014 and the rule for next time", tag: "The winner chooses the venue", note: "Whoever lifts the Cup in Naples decides where it is next defended, and the venue is announced in the months after the Match. The moment it is named, the best hotel there will go the way the Vesuvio went \u2014 within weeks, before a single ticket exists. The reminder below fires the day after the Match ends: watch for the announcement, and book the hotel the day it comes.",
               links: [{ label: "Remind me \u2014 watch for the 39th Cup venue", filename: "americas-cup-39-venue.ics", ics: { title: "America\u2019s Cup \u2014 the Match is over: watch for the 39th Cup venue announcement", date: "2027-07-19", location: "Naples, Italy", url: "https://www.americascup.com/", notes: "The winner of the 38th America\u2019s Cup chooses the next venue, announced in the months after the Match. The day it is named, book the best hotel there \u2014 the Vesuvio in Naples was sold out ten months ahead of the 2027 Match, before tickets were even released. A Voyage One reminder." } }] },
-            { name: "Capri, the Amalfi Coast, Pompeii", note: "All within an hour, all carried, all in Plan this trip." },
+            { name: "Capri, the Amalfi Coast, Pompeii", note: "All within an hour, all carried, all in Build this trip." },
           ],
           notes: [
             "THE MATCH IS 10 TO 18 JULY 2027; THE LOUIS VUITTON CUP FROM 22 MAY. Both in Naples; both watchable from the Lungomare.",
@@ -17849,7 +17849,7 @@ const ONE_LIST = {
             "THE OFFICIAL PROGRAMME \u2014 boats, hospitality, prices \u2014 IS NOT YET PUBLISHED. The reminder is set for February; nothing is invented before then.",
             "RACING CAN BE LOST TO THE WIND. Keep the days flexible; Capri is forty minutes away.",
           ],
-          handoff: "Plan this trip opens NAPLES for five nights around the start of the Match, with the Vesuvio and Parker\u2019s, our Naples tables, flights via Rome and Airconsult at the airport. Spectator boats and hospitality from the Cup when the programme is published \u2014 the reminder is on the card. Add Capri or the Amalfi Coast as a second destination.",
+          handoff: "Build this trip opens NAPLES for five nights around the start of the Match, with the Vesuvio and Parker\u2019s, our Naples tables, flights via Rome and Airconsult at the airport. Spectator boats and hospitality from the Cup when the programme is published \u2014 the reminder is on the card. Add Capri or the Amalfi Coast as a second destination.",
         } }
     ],
     // SHOPPING IS A SPORT (Tricia, M1089, 17 Nov 2026: "I want to put it under Sport because shopping
@@ -17890,7 +17890,7 @@ const ONE_LIST = {
             intro: "Each day is arranged by Diane Lepicard in Paris. Add the days you want; once you have chosen your dates, one tap sends her the request with everything filled in.",
             replyLine: "Your request goes to Diane Lepicard in Paris, who replies with what is possible for your dates and the price.",
             closing: "Please let me know what is possible for my dates and the price." },
-          handoff: "Plan this trip begins with your dates, then opens PARIS \u2014 the hotels, the tables and the flights into Charles de Gaulle. The days you added are in the trip, ready to put on a day, and the request to Diane Lepicard is written for you with your dates on it.",
+          handoff: "Build this trip begins with your dates, then opens PARIS \u2014 the hotels, the tables and the flights into Charles de Gaulle. The days you added are in the trip, ready to put on a day, and the request to Diane Lepicard is written for you with your dates on it.",
         } },
     ],
   },
@@ -17989,13 +17989,8 @@ const ONE_LIST = {
             { name: "Kunsthalle Basel", tour: "Kunsthalle Basel", compact: true, link: "https://www.kunsthallebasel.ch/en/", linkLabel: "Visit", line: "Contemporary art since 1872, with a good bar-restaurant on its terrace." },
             { name: "The Rhine, the Basel way", tour: "The Rhine, the Basel way", compact: true, line: "Not an event: on any warm evening Basel takes a drink to the river steps in Kleinbasel and watches the city float past." },
           ],
-          dineTitle: "Tables to book",
-          dineNote: "Basel is small and fair week fills it: reserve the tables you care about when you reserve the hotel. Tap any to add it to your trip.",
-          dine: [
-            { name: "Cheval Blanc by Peter Knogl", area: "Les Trois Rois \u00b7 on the Rhine", stars: 3, note: "Three Michelin stars at Les Trois Rois \u2014 Peter Knogl's French cooking with a Mediterranean lightness, in the hotel's dining room above the river. The destination table of the week; take a cocktail on the Rhine terrace before." },
-            { name: "Stucki \u2013 Tanja Grandits", area: "Bruderholz", stars: 2, note: "Two Michelin stars in a villa above the city, where Tanja Grandits builds each dish around a colour and an aroma. Lunch in the garden is one of Basel's great pleasures." },
-            { name: "roots", area: "Kleinbasel \u00b7 on the Rhine", stars: 2, note: "Two Michelin stars on the river, with vegetables at the centre of the plate \u2014 modern, relaxed, and a fine contrast to the grand hotel dining room." },
-          ],
+          // The three Basel tables that sat here (M1054) were removed 7 Dec 2026 (Tricia, M1141): tables are chosen
+          // in the trip, after Build this trip, like every other city. Basel's and Zurich's starred tables are in the city lists.
           stepsTitle: "Four days in Basel",
           steps: [
             { h: "Day 1 \u00b7 Arrive", b: "Into Zurich, then the train to Basel \u2014 or check in at your Zurich hotel. Walk the Old Town, the M\u00fcnster and the red Rathaus, and end with a drink above the Rhine." },
@@ -18009,7 +18004,7 @@ const ONE_LIST = {
             "ZURICH OR BASEL? Most Americans fly into Zurich and take the train to Basel, about an hour and a quarter from the airport. The EuroAirport just outside Basel, in France, is 15 to 20 minutes from the centre but has few long-haul flights.",
             "NO CAR NEEDED. Basel is compact and its trams go everywhere, including the fair and Riehen.",
           ],
-          handoff: "Plan this trip opens your base for the fair \u2014 your fair days, your hotel, the tables and the museums you added \u2014 with flights into Zurich. Fair tickets are bought from Art Basel; everything else you book here.",
+          handoff: "Build this trip opens your base for the fair \u2014 your fair days, your hotel, the tables and the museums you added \u2014 with flights into Zurich. Fair tickets are bought from Art Basel; everything else you book here.",
         } },
       // ART BASEL MIAMI BEACH was removed again 6 Dec 2026 (Tricia, M1139). It had come back on 24 Nov only for an
       // outside London agency's pass and parties; without them the preview is by invitation and the public days need no help.
@@ -18079,12 +18074,12 @@ stepsTitle: "What a Biennale day actually feels like",
           ],
           beyondTitle: "Book the experience",
           beyond: [
-            { name: "1 \u00b7 Hotel", note: "First. Opening-week rooms matter far more than the inexpensive ticket. Our Venice hotels are above \u2014 and in Plan this trip." },
+            { name: "1 \u00b7 Hotel", note: "First. Opening-week rooms matter far more than the inexpensive ticket. Our Venice hotels are above \u2014 and in Build this trip." },
             { name: "2 \u00b7 Biennale tickets", note: "Online only, from La Biennale. The ticket section above shows the current state \u2014 release date to be announced, on sale from a date, or on sale now \u2014 and the one action that fits it. The 3-day ticket suits opening week." },
             { name: "3 \u00b7 Opening-week access", tag: "Pre-opening 6\u20137 May \u00b7 public 8 May", note: "An ordinary ticket is not pre-opening access. The doors that can be asked to open: a national pavilion\u2019s invitation; a museum or gallery you have a relationship with; a foundation membership or patron program; an architecture or design affiliation; a sponsor; your hotel concierge; a private invitation. Tell us which of these you have and we suggest the avenue. Never guaranteed." },
             { name: "4 \u00b7 A private guide", tag: "Highly recommended", note: "The Biennale is enormous. An exceptional architecture expert helps you find the most interesting pavilions, installations and ideas rather than trying to see everything. Ask your hotel concierge to arrange a highly qualified private guide \u2014 that is the route, not the Biennale\u2019s own tour desk." },
-            { name: "5 \u00b7 Restaurants", note: "Our Venice tables, in Plan this trip. Book dinners early for opening week \u2014 but leave one or two evenings free for the invitation that arrives on the day." },
-            { name: "6 \u00b7 Flights", note: "Into Venice Marco Polo. Arrive 5 May, leave 10 May. The flight search is in Plan this trip, and Airconsult can meet you." },
+            { name: "5 \u00b7 Restaurants", note: "Our Venice tables, in Build this trip. Book dinners early for opening week \u2014 but leave one or two evenings free for the invitation that arrives on the day." },
+            { name: "6 \u00b7 Flights", note: "Into Venice Marco Polo. Arrive 5 May, leave 10 May. The flight search is in Build this trip, and Airconsult can meet you." },
             { name: "7 \u00b7 Airport water taxi", note: "Ask your hotel concierge to arrange a private water taxi from Marco Polo directly to the hotel, wherever the hotel\u2019s access permits. That is the arrival." },
             { name: "What to see", note: "THE GIARDINI, one half-day. THE ARSENALE, one half-day. THE BEST OFF-SITE EXHIBITIONS AND FOUNDATIONS, one curated afternoon. Not everything." },
           ],
@@ -18095,7 +18090,7 @@ notes: [
             "LEAVE A NIGHT OR TWO UNBOOKED. The invitation to a palazzo dinner arrives on the day, and you want to be able to say yes.",
             "The Art Biennale returns in 2028 \u2014 dates to be announced; we do not guess them.",
           ],
-          handoff: "Plan this trip opens VENICE for five nights, 5\u201310 May 2027, with our hotels, our tables, flights into Marco Polo and Airconsult at the airport. Tickets from La Biennale when they open; the water taxi and the guide through your hotel.",
+          handoff: "Build this trip opens VENICE for five nights, 5\u201310 May 2027, with our hotels, our tables, flights into Marco Polo and Airconsult at the airport. Tickets from La Biennale when they open; the water taxi and the guide through your hotel.",
 
         } },
     ],
@@ -18257,7 +18252,7 @@ notes: [
             "PACK FOR THE STREET AS MUCH AS FOR DINNER. March in Paris is cold and often wet; the arrival scenes are outdoors and you will stand.",
             "THE HOTEL IS THE FIRST BOOKING AND THE HARDEST. Everything else in this guide is easier once the address is settled.",
           ],
-          handoff: "Plan this trip opens PARIS with the 8th, Vend\u00f4me and Saint-Germain hotels, the Paris tables and flights into Charles de Gaulle. The hotel and the restaurants are booked by you, direct. Invitation requests and private shopping go through your own fashion-house contacts or the concierge, months ahead. The FHCM calendar and public events are added here as soon as they are released.",
+          handoff: "Build this trip opens PARIS with the 8th, Vend\u00f4me and Saint-Germain hotels, the Paris tables and flights into Charles de Gaulle. The hotel and the restaurants are booked by you, direct. Invitation requests and private shopping go through your own fashion-house contacts or the concierge, months ahead. The FHCM calendar and public events are added here as soon as they are released.",
         } },
     ],
     // ═══ FOOD & WINE — a new One List category, Sept 2026 ══════════════════════════════════════
@@ -18303,7 +18298,7 @@ notes: [
             "THE LABEL RULES ARE THE HOSPICES', NOT YOURS. Personalisation with a family, club or company name is allowed within their conventions \u2014 agree the wording before bottling, not after.",
             "LYON IS THE NEAREST AIRPORT, about two hours by road. Paris is further but the TGV to Dijon takes well under two hours and Beaune is twenty minutes beyond it.",
           ],
-          handoff: "Plan this trip opens BURGUNDY \u2014 the three hotels, the fourteen starred tables across the C\u00f4te, and flights into Lyon. Hotels and restaurants are booked by you, direct. Auction seating, the Chapitre dinner, La Paul\u00e9e and any bidding go through a n\u00e9gociant and should be started many months ahead.",
+          handoff: "Build this trip opens BURGUNDY \u2014 the three hotels, the fourteen starred tables across the C\u00f4te, and flights into Lyon. Hotels and restaurants are booked by you, direct. Auction seating, the Chapitre dinner, La Paul\u00e9e and any bidding go through a n\u00e9gociant and should be started many months ahead.",
         } },
     ],
     "Music & Opera": [
@@ -18740,7 +18735,7 @@ notes: [
             "THROUGH THE HOTEL: the parade-night car, the transfer, the bloco advice. Nothing else in Rio is vetted.",
             "STAY TO SATURDAY IF YOU CAN \u2014 the Champions\u2019 Parade is the connoisseur\u2019s night.",
           ],
-          handoff: "Plan this trip opens RIO DE JANEIRO for five nights, Friday to Wednesday, with the Copacabana Palace and the Fasano, our Rio tables, flights into Gale\u00e3o and the hotel\u2019s cars. The ball from the hotel; the Sambadrome from LIESA when the sale opens \u2014 the reminder is on the card.",
+          handoff: "Build this trip opens RIO DE JANEIRO for five nights, Friday to Wednesday, with the Copacabana Palace and the Fasano, our Rio tables, flights into Gale\u00e3o and the hotel\u2019s cars. The ball from the hotel; the Sambadrome from LIESA when the sale opens \u2014 the reminder is on the card.",
         } },
     ],
     "Gardens & The Season": [
@@ -18796,7 +18791,7 @@ notes: [
             "It rains. Bring a proper coat and shoes for grass; there is nowhere to shelter in a show garden.",
             "Nothing at Chelsea is for sale until Saturday at four \u2014 which is when the sell-off begins and the King\u2019s Road fills with people carrying plants.",
           ],
-          handoff: "Plan this trip opens LONDON with the Chelsea and Knightsbridge hotels, our London tables and flights into Heathrow \u2014 where VIP Assist can meet you. Tickets are bought by you from the RHS the day they open in October; join first. The Gala Preview is a ballot the September before.",
+          handoff: "Build this trip opens LONDON with the Chelsea and Knightsbridge hotels, our London tables and flights into Heathrow \u2014 where VIP Assist can meet you. Tickets are bought by you from the RHS the day they open in October; join first. The Gala Preview is a ballot the September before.",
         } },
     ],
   },
@@ -18849,7 +18844,7 @@ notes: [
             "ONE HOUR MEANS ONE HOUR. It starts when the family is found. Do not spend it behind a phone.",
             "THE DRY SEASONS ARE JUNE TO SEPTEMBER AND DECEMBER TO FEBRUARY \u2014 easier walking and better light, and the months permits sell out first. The wet months are cheaper, greener and much muddier, and the gorillas do not care either way.",
           ],
-          handoff: "Plan this trip opens Rwanda \u2014 the three lodges at the volcanoes, the flights into Kigali, and the transfer up to Volcanoes. Everything is booked by you, direct with the lodge, and the lodge is the one that applies for your gorilla permits.",
+          handoff: "Build this trip opens Rwanda \u2014 the three lodges at the volcanoes, the flights into Kigali, and the transfer up to Volcanoes. Everything is booked by you, direct with the lodge, and the lodge is the one that applies for your gorilla permits.",
         } },
       // Galápagos government fees, NOT shown to clients as pricing (Tricia, 27 Sept 2026): Transit Control Card US$20 at
       // the mainland airport; National Park entry US$200 per adult / US$100 under 12, cash on arrival. Silver Origin and
@@ -18899,7 +18894,7 @@ notes: [
               why: (pr) => pr.how === "land" ? "PIKAIA LODGE on Santa Cruz: the lodge, the private yacht M/Y Vision Pikaia for the island days, a naturalist guide, full board, the VIP lounge at Baltra. Baltra (GPS) is your island airport. OFFICIAL 2027 RATES, per person, double: 7 nights US$13,860\u2013US$16,920, 5 nights US$9,880\u2013US$12,095; high and festive season 7 nights US$15,520\u2013US$18,950. Booked directly." : "SILVER ORIGIN or CELEBRITY FLORA, on a seven-night western or eastern loop. The sailing you choose sets your island airport \u2014 Baltra (GPS) or San Crist\u00f3bal (SCY) \u2014 and the dates of everything else. STARTING POINTS for 7 nights, entry suite, per person: Silver Origin from about US$12,200\u2013US$14,000, all-inclusive; Celebrity Flora from about US$7,200, park fee additional. Departure date, route, suite and the exact price: from the line when you choose. Booked directly.",
               links: [{ label: "Silver Origin", url: "https://www.silversea.com/ships/silver-origin.html" }, { label: "Celebrity Flora", url: "https://www.celebritycruises.com/cruise-ships/celebrity-flora" }, { label: "Pikaia Lodge", url: "https://www.pikaialodge.com/" }] },
             { key: "mainland", title: "A night on the mainland first", cta: "Add the mainland night", day: 0, icon: "trophy",
-              why: "ARRIVE ECUADOR AT LEAST ONE NIGHT BEFORE THE ISLAND FLIGHT, so an international delay cannot cost you the ship. Quito \u2014 Casa Gangotena in the Old Town \u2014 or Guayaquil, Hotel del Parque, whichever the island flight leaves from. Add Quito as a destination in Plan this trip and it becomes part of the same trip." },
+              why: "ARRIVE ECUADOR AT LEAST ONE NIGHT BEFORE THE ISLAND FLIGHT, so an international delay cannot cost you the ship. Quito \u2014 Casa Gangotena in the Old Town \u2014 or Guayaquil, Hotel del Parque, whichever the island flight leaves from. Add Quito as a destination in Build this trip and it becomes part of the same trip." },
             { key: "islandflight", title: "The island flight", cta: "Add the island flight", day: 1, time: "09:00", icon: "trophy",
               why: (pr) => `Quito or Guayaquil to ${pr.how === "land" ? "BALTRA (GPS), Pikaia\u2019s airport" : "BALTRA (GPS) or SAN CRIST\u00d3BAL (SCY) \u2014 whichever the sailing dictates"}. The ship or lodge decides it; you never work it out. Avianca and LATAM fly it, mornings; the ship or lodge often books it for you \u2014 ask before booking your own.` },
             { key: "formalities", title: "Before you fly to the Gal\u00e1pagos", cta: "Add the formalities", bookable: false, day: 0, icon: "trophy",
@@ -18942,7 +18937,7 @@ notes: [
             "THE OPERATOR DECIDES THE AIRPORT. Baltra or San Crist\u00f3bal is not your decision.",
             "THE PARK FEES: in the price on Silver Origin and at Pikaia; extra on Celebrity Flora, in cash on arrival.",
           ],
-          handoff: "Plan this trip opens the GAL\u00c1PAGOS with Pikaia and the ships, plus Quito or Guayaquil for the night before, flights into Ecuador and the hotel\u2019s transfers. The ship or lodge is booked directly and sets the dates; the island flight and the formalities follow. Add Quito as a second destination for the mainland nights.",
+          handoff: "Build this trip opens the GAL\u00c1PAGOS with Pikaia and the ships, plus Quito or Guayaquil for the night before, flights into Ecuador and the hotel\u2019s transfers. The ship or lodge is booked directly and sets the dates; the island flight and the formalities follow. Add Quito as a second destination for the mainland nights.",
         } },
     ],
     "Wild & Remote": [
@@ -18954,7 +18949,7 @@ notes: [
           daysTitle: "What Patagonia really is",
           daysIntro: "Patagonia is not a place so much as a weather system with mountains in it. Three granite towers that turn red for about four minutes at sunrise. Glaciers the size of cities calving into water the color of antifreeze. Guanacos on an empty steppe, condors overhead, gauchos who still work it on horseback, and a wind that has crossed the entire Pacific without hitting anything and arrives with an opinion.\n\nDO NOT TREAT IT AS ONE DESTINATION. That is the single most common mistake, and it is what makes people come home saying it was too rushed. The strongest version of this trip combines TORRES DEL PAINE in Chile with EL CALAFATE in Argentina, and adds EL CHALT\u00c9N if the client is a walker. Different countries, different landscapes, different airports, an international border in the middle.\n\nSEVEN NIGHTS IS THE MINIMUM WORTH DOING. Nine or ten is the right answer. Eleven or twelve does the whole thing. Four days is not a Patagonia trip, it is a photograph of one.\n\nAND THE LODGE IS THE TRIP HERE, more than anywhere else we send people. The good ones are all-inclusive by design: your room, every meal, and a daily choice of guided excursions with their own guides and vehicles. At Awasi every villa gets its own private guide and its own 4x4 \u2014 which in a place where the weather rewrites the day at ten in the morning is worth more than any amount of marble.",
           basePicksTitle: "Where to start \u2014 and this is a decision, not a formality",
-          basePicksHelp: "Most clients should do the first two together: four nights in Torres del Paine, then three at El Calafate. Choose where the trip BEGINS and Plan this trip builds from there; the second leg is added on the next screen.",
+          basePicksHelp: "Most clients should do the first two together: four nights in Torres del Paine, then three at El Calafate. Choose where the trip BEGINS and Build this trip builds from there; the second leg is added on the next screen.",
           basePicks: [
             { name: "Torres del Paine", sub: "CHILE \u00b7 START HERE \u00b7 4 nights \u00b7 a night in Santiago on the way", city: "Torres del Paine", airport: "PUQ", airportName: "Punta Arenas (via Santiago)", via: { city: "Santiago", air: "SCL", nights: 1 },
               note: "The Patagonia of the photographs and the heart of the trip. The three towers, the Cuernos, Grey Glacier, guanacos and the highest density of PUMAS anywhere on earth. It also holds the four best lodges on the continent. FOUR NIGHTS, NOT THREE \u2014 the towers hide in cloud for days at a time and you are buying chances. The price is the journey: Santiago, then Punta Arenas, then four to five hours by road." },
@@ -18998,7 +18993,7 @@ notes: [
             "TWO COUNTRIES MEANS PASSPORTS AND A REAL BORDER. Check current entry requirements before you travel, and keep passports accessible rather than packed.",
             "THERE IS ALMOST NO PHONE SIGNAL, and satellite wifi at the lodges is limited at best. Tell people at home before you go.",
           ],
-          handoff: "Plan this trip opens the leg you chose \u2014 the lodges, the flights down and the transfer in. Add the second leg on the next screen. Everything is booked by you, direct with the lodge, and the lodge arranges the guiding, the transfers and the border crossing.",
+          handoff: "Build this trip opens the leg you chose \u2014 the lodges, the flights down and the transfer in. Add the second leg on the next screen. Everything is booked by you, direct with the lodge, and the lodge arranges the guiding, the transfers and the border crossing.",
         } },
       { title: "The Northern Lights", city: "Tromsø", airport: "TOS", airportName: "Tromsø (via Oslo)", start: "", end: "", dateLabel: "Late Sept – late March", nights: 4, blurb: "Not Reykjavik. The aurora belongs to a band of the Arctic that runs through northern Norway, Sweden and Finland — and the whole trip turns on clear sky.",
         photo: "northern lights Tromsø Norway",
@@ -19008,7 +19003,7 @@ notes: [
           daysTitle: "How you actually see them",
           daysIntro: "First, the thing nobody selling you a trip will say: THE AURORA IS NOT A DESTINATION, IT IS A FORECAST. Nobody can promise it. What a good trip does is stack every odd in your favor — and the odds are almost entirely about one thing.\n\nCLOUD, NOT LATITUDE. The lights are up there most clear nights of the season. What stops you seeing them is weather. So the right question is not \u2018where is furthest north\u2019 but \u2018where has the most clear nights, and can I move when it clouds over\u2019.\n\nThat single test is why REYKJAVIK IS THE WRONG ANSWER. Iceland sits at 64°N, just south of the band where the aurora actually sits, it is an island in the North Atlantic with the cloud to match, and the capital has streetlights. It is the most marketed aurora destination and close to the least reliable.\n\nThe band you want runs 66–70°N through northern Norway, Swedish Lapland and Finnish Lapland. Directly overhead, not on the horizon.\n\nBELOW YOU CHOOSE YOUR BASE — three of them, and they are genuinely different trips. Then, when to go, which most people get wrong.\n\nSO DO NOT BUY A NIGHT. Buy an Arctic trip built around the chance of seeing them. THREE NIGHTS IN THE AURORA ZONE IS THE FLOOR AND FOUR IS BETTER — cloud, weather, solar activity and local conditions all get a vote, and one evening guarantees nothing whatsoever. Nobody can promise you the lights, and anyone who does is selling something they do not control. What you are buying is the number of chances.",
           basePicksTitle: "Three ways to do this, and they are not equivalent",
-          basePicksHelp: "The difference between these matters more than anything else you will decide, so it is on the table before you book rather than after. Choose one and Plan this trip builds around it — flights, nights and all.",
+          basePicksHelp: "The difference between these matters more than anything else you will decide, so it is on the table before you book rather than after. Choose one and Build this trip builds around it — flights, nights and all.",
           basePicks: [
             { name: "Tromsø and the Lyngen Alps", sub: "BEST OVERALL · Norway · one stop via Oslo", city: "Tromsø", airport: "TOS", airportName: "Tromsø (via Oslo)", via: { city: "Oslo", air: "OSL", nights: 1 },
               note: "The best-balanced version of this trip, and the right answer for a first-timer. Tromsø gives you roads — so a guided chase can drive out from under cloud — plus restaurants, bars, museums, whale watching, dog sledding and Sámi experiences to fill the daylight. Then Lyngen adds the part a city cannot: dramatic Arctic mountains, real privacy, and the aurora appearing straight off the lodge terrace. TWO NIGHTS IN TROMSØ, THEN TWO OR THREE IN LYNGEN. Best for couples, adults, and anyone who wants both the city and the wilderness." },
@@ -19124,7 +19119,7 @@ notes: [
             { name: "The onsen, every day", note: "Not a hotel amenity. Four o\u2019clock back from the powder, five o\u2019clock the hot spring, half past seven dinner. It is the rhythm of a Japanese ski week and the itinerary is built around it." },
             { name: "Dining", note: "Curated, not a list of what is nearby: Japanese fine dining, sushi and omakase, kaiseki, the Hokkaido ingredients \u2014 crab, uni, the dairy, the vegetables \u2014 and one or two international rooms only where they earn it. Coordinated with the ski schedule: a heavy powder day is not followed by a complicated distant dinner unless it is worth it. Our Niseko tables are being curated; once the ski schedule is set, each reservation belongs to a specific night \u2014 a casual dinner after the CAT, omakase on the flexible day." },
             { name: "For a non-skier or a rest day", note: "A snowcat mountain experience, the onsen and spa, a private Hokkaido food experience, snowshoeing only where it is genuinely special, a cultural or culinary day. No filler." },
-            { name: "Tokyo + Niseko", tag: "Strongly suggested", note: "Two or three nights in Tokyo before or after \u2014 our Tokyo hotels, the tables, the shopping, the culture \u2014 and five to seven nights of Hokkaido powder. Add Tokyo as a destination in Plan this trip and the flight between them is found for you." },
+            { name: "Tokyo + Niseko", tag: "Strongly suggested", note: "Two or three nights in Tokyo before or after \u2014 our Tokyo hotels, the tables, the shopping, the culture \u2014 and five to seven nights of Hokkaido powder. Add Tokyo as a destination in Build this trip and the flight between them is found for you." },
             { name: "Beyond Niseko", note: "Niseko is the hero. Other Japanese ski areas are offered as alternatives later, not on this page." },
           ],
           notes: [
@@ -19134,7 +19129,7 @@ notes: [
             "LET THE VALET HANDLE THE EQUIPMENT. Boots and skis ready each morning, stored each night. Nobody collects equipment around town.",
             "THE ONSEN AT FIVE. Every day. It is the point.",
           ],
-          handoff: "Plan this trip opens NISEKO for seven nights with the Park Hyatt Hanazono and the alternatives, flights to Tokyo and on to New Chitose, and the hotel\u2019s private transfer. First tracks, the guide and the CAT are booked with the operators direct; dinners and the onsen are built into the days. Add Tokyo as a second destination for the full trip.",
+          handoff: "Build this trip opens NISEKO for seven nights with the Park Hyatt Hanazono and the alternatives, flights to Tokyo and on to New Chitose, and the hotel\u2019s private transfer. First tracks, the guide and the CAT are booked with the operators direct; dinners and the onsen are built into the days. Add Tokyo as a second destination for the full trip.",
         } },
     ],
     "Island & Escape": [
@@ -19159,15 +19154,15 @@ notes: [
         beyondTitle: "Beyond the night",
         cur: "$",
         stayLead: "The three to want first",
-        stayNote: "Three to want first, then the rest of the island beneath them. Choose one and it moves to the top so you remember which it was \u2014 then book it directly, either here or on the island page after Plan this trip.",
+        stayNote: "Three to want first, then the rest of the island beneath them. Choose one and it moves to the top so you remember which it was \u2014 then book it directly, either here or on the island page after Build this trip.",
         stayCollection: "St Barth",
         stay: [
           { name: "Cheval Blanc St-Barth", area: "Flamands Beach", rate: null, note: "The grown-up choice and the island's only Palace. Sixty-one rooms on the best beach, majordomes at the top end, and the quietest version of a very loud week. If you want New Year to feel like a great holiday rather than a great party, this is it." },
           { name: "Eden Rock \u2013 St Barths", area: "St Jean", rate: null, note: "On the rock in the middle of St Jean bay, and the hotel that made the island. Thirty-seven rooms, Oetker-run, and squarely in the middle of the scene \u2014 which over New Year is either exactly what you came for or exactly what you did not." },
           { name: "Le Barth\u00e9lemy Hotel & Spa", area: "Grand Cul-de-Sac", rate: null, note: "The calm side of the island on a sheltered lagoon, with the largest spa in St Barth. Easier and less exposed than the front row, and a fifteen-minute drive from Gustavia when you want the noise." },
         ],
-        handoff: "Plan this trip opens St Barth itself — the eight hotels, the tables under Local Favorites with their numbers and reservation emails, and the flights into St Maarten with the Twin Otter hop across. Your dates are set to the 27th through the 3rd; widen or move them on the next screen.",
-        daysIntro: "St Barth at New Year is not a night. It is a week — roughly the 27th to the 2nd — and the island turns into somewhere else for it.\n\nGustavia fills with superyachts until the harbour is a wall of masts. Lunch stops being lunch and becomes the afternoon. Every kitchen tears up its menu for a festive one. And the whole thing turns on a single question: where are you standing at midnight?\n\nAnswer that and the rest falls into place. Two rules before you do.\n\nBOOK THE BED FIRST, THE PARTY SECOND. Villas and the festive rooms at Cheval Blanc and Eden Rock go nine to twelve months ahead, while the line-ups are not announced until the autumn. Waiting to see who is playing is how people end up not coming.\n\nLOCATION BEATS VIEW. Gustavia, Lurin and Gouverneur keep you within reach of town on the one night of the year when there is no such thing as a taxi. A spectacular house on the far side of the island is the wrong house for the 31st.\n\nBelow are the three ways to spend midnight, and who to go to for each. Then Plan this trip opens the island itself — the hotels, the tables with their numbers, the flights.",
+        handoff: "Build this trip opens St Barth itself — the eight hotels, the tables under Local Favorites with their numbers and reservation emails, and the flights into St Maarten with the Twin Otter hop across. Your dates are set to the 27th through the 3rd; widen or move them on the next screen.",
+        daysIntro: "St Barth at New Year is not a night. It is a week — roughly the 27th to the 2nd — and the island turns into somewhere else for it.\n\nGustavia fills with superyachts until the harbour is a wall of masts. Lunch stops being lunch and becomes the afternoon. Every kitchen tears up its menu for a festive one. And the whole thing turns on a single question: where are you standing at midnight?\n\nAnswer that and the rest falls into place. Two rules before you do.\n\nBOOK THE BED FIRST, THE PARTY SECOND. Villas and the festive rooms at Cheval Blanc and Eden Rock go nine to twelve months ahead, while the line-ups are not announced until the autumn. Waiting to see who is playing is how people end up not coming.\n\nLOCATION BEATS VIEW. Gustavia, Lurin and Gouverneur keep you within reach of town on the one night of the year when there is no such thing as a taxi. A spectacular house on the far side of the island is the wrong house for the 31st.\n\nBelow are the three ways to spend midnight, and who to go to for each. Then Build this trip opens the island itself — the hotels, the tables with their numbers, the flights.",
         dayPicks: [
           { label: "At a table in Gustavia", dates: "31 December", band: "The seamless version — dinner into midnight without moving", note: "The strongest play for most people. A late seating in Gustavia means you are already in position when the harbour goes up, with no car, no taxi and no crossing town at five to twelve. Bonito is the one to book first: it looks straight down over the harbour, runs multiple seatings, and the later one carries you through midnight without relocating. THE TABLE MATTERS AS MUCH AS THE RESTAURANT — at Bagatelle ask specifically for an inside table, where the party energy is, rather than accepting whatever is offered.", date: "2026-12-31", tiers: [
             { tier: "Bagatelle", match: "Bagatelle St Barth", label: "Dinner that becomes a party without anyone moving, and the loudest, happiest room in Gustavia by one in the morning. ASK FOR AN INSIDE TABLE — the terrace is prettier and the inside is where the night actually happens." },
@@ -20097,11 +20092,11 @@ function OneList({ onPick, onBack, onHome, initial }) {
     {b.links && b.links.length ? <div className="vo-noprint" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>{b.links.map((l, i2) => l.ics ? <CalendarButton key={i2} label={l.label} event={l.ics} filename={l.filename} /> : (<a key={i2} href={l.mail ? voMail(l.mail.to, l.mail.subject, l.mail.body, true) : /^mailto:/i.test(l.url) ? voMailUrl(l.url) : brandedLink(l.url, { kind: "experience", name: b.name, city: "" })} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", border: `1px solid ${t.pine}`, color: t.pine, borderRadius: 999, padding: "7px 14px", fontSize: 12, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", textDecoration: "none" }}>{l.label}</a>))}</div> : null}</div>))}</div>);
   // daysIntro and the pick notes are WRITTEN IN PARAGRAPHS and were being poured into a single
   // div, so every blank line collapsed and the reader got a wall of text. Split on blank lines,
-  // and give "Plan this trip" the house green wherever it falls so the eye finds the way out of
+  // and give "Build this trip" the house green wherever it falls so the eye finds the way out of
   // the page without hunting for the button.
   const proseBlock = (str, style) => String(str || "").split(/\n{2,}/).filter(Boolean).map((para, i, all) => (
     <div key={i} style={{ ...(style || {}), marginBottom: i === all.length - 1 ? 0 : 11 }}>
-      {para.split(/(Plan this trip)/).map((bit, j) => (bit === "Plan this trip"
+      {para.split(/(Build this trip)/).map((bit, j) => (bit === "Build this trip"
         ? <strong key={j} style={{ color: t.pine, fontWeight: 700 }}>{bit}</strong>
         : <React.Fragment key={j}>{bit}</React.Fragment>))}
     </div>));
@@ -20249,7 +20244,7 @@ function OneList({ onPick, onBack, onHome, initial }) {
             {/* M1131 (29 Nov 2026, Tricia): things that cannot be booked this far ahead. One reminder, on the
                 day booking is worth trying, listing what the client added (or everything with a booking
                 link, if nothing is added yet) with its link. */}
-            {g.addOnsRemind ? (() => { const withLink = g.addOns.filter((a) => a.compact && a.link); const mine = withLink.filter((a) => addSel[a.name]); const use = mine.length ? mine : withLink;
+            {g.addOnsRemind && g.addOnsRemind.date >= new Date().toISOString().slice(0, 10) ? (() => { const withLink = g.addOns.filter((a) => a.compact && a.link); const mine = withLink.filter((a) => addSel[a.name]); const use = mine.length ? mine : withLink;
               return (<div className="vo-noprint" style={{ marginTop: 14, background: t.card, borderLeft: `3px solid ${t.brass}`, borderRadius: 12, padding: "14px 16px" }}>
                 <div style={{ fontSize: 14.5, color: t.ink, lineHeight: 1.55, marginBottom: 10 }}>{g.addOnsRemind.text}</div>
                 <CalendarButton label={g.addOnsRemind.label} filename="voyage-one-book-these.ics" event={{ title: g.addOnsRemind.title, date: g.addOnsRemind.date, notes: use.map((a) => `${a.name}: ${a.link}`).join("\n") + "\n\nA Voyage One reminder." }} />
@@ -20278,10 +20273,10 @@ function OneList({ onPick, onBack, onHome, initial }) {
             {Object.keys(addSel).length ? <div style={{ fontSize: 14.5, color: t.ink, marginBottom: Object.keys(dineSel).length ? 6 : 0 }}><span style={{ color: t.inkFaint }}>Also · </span><strong>{Object.keys(addSel).map((n) => n + (addSel[n].date ? " (" + niceDay(addSel[n].date) + ")" : addWin.length ? " (day to choose)" : "")).join(" · ")}</strong></div> : null}
             {Object.keys(dineSel).length ? <div style={{ fontSize: 14.5, color: t.ink }}><span style={{ color: t.inkFaint }}>Table{Object.keys(dineSel).length > 1 ? "s" : ""} · </span><strong>{Object.keys(dineSel).join(", ")}</strong></div> : null}
           </div>) : null}
-          <button onClick={() => ready && onPick(planEv)} disabled={!ready} style={{ background: ready ? t.pine : t.mist, color: ready ? t.paper : t.inkFaint, border: "none", borderRadius: 999, padding: "15px 36px", fontSize: 16, fontWeight: 500, cursor: ready ? "pointer" : "default" }}>Plan this trip →</button>
+          <button onClick={() => ready && onPick(planEv)} disabled={!ready} style={{ background: ready ? t.pine : t.mist, color: ready ? t.paper : t.inkFaint, border: "none", borderRadius: 999, padding: "15px 36px", fontSize: 16, fontWeight: 500, cursor: ready ? "pointer" : "default" }}>Build this trip →</button>
           {ready ? <div style={{ fontSize: 13, color: t.inkSoft, lineHeight: 1.55, marginTop: 12, maxWidth: 470, marginLeft: "auto", marginRight: "auto" }}>{L.handoff}</div> : null}
           {!ready && venueTBA ? <div style={{ fontSize: 13.5, color: t.ink, lineHeight: 1.55, marginTop: 12, maxWidth: 470, marginLeft: "auto", marginRight: "auto" }}>{g.venueTBAText || "The host city has not been announced. When it is, this becomes a trip you can build; until then, set the reminder above."}</div> : null}
-          {!ready && !venueTBA ? <div style={{ fontSize: 13.5, color: t.ink, fontWeight: 600, lineHeight: 1.55, marginTop: 12, maxWidth: 470, marginLeft: "auto", marginRight: "auto" }}><Hint text="This experience needs a choice first — which day, which seat — so the builder knows what to carry in. Make it above and the button turns green." />Plan this trip goes live once you have chosen {multiMode ? "your days above — tap a day, then its session and restaurant" : (aecPick ? "your exact days above" : "a day above")}.</div> : null}
+          {!ready && !venueTBA ? <div style={{ fontSize: 13.5, color: t.ink, fontWeight: 600, lineHeight: 1.55, marginTop: 12, maxWidth: 470, marginLeft: "auto", marginRight: "auto" }}><Hint text="This experience needs a choice first — which day, which seat — so the builder knows what to carry in. Make it above and the button turns green." />Build this trip goes live once you have chosen {multiMode ? "your days above — tap a day, then its session and restaurant" : (aecPick ? "your exact days above" : "a day above")}.</div> : null}
         </div>);
     return (<div style={shell}>
       {back(() => { setSel(null); setAecPick(null); setAecDays([]); setDayCourt({}); setBallTier(null); setMultiSel({}); setOpenDay(null); setCostumePick(null); setStayPick(null); setStayType(""); setDineSel({}); setDineType(""); setAddSel({}); }, "back to " + type)}
@@ -20505,9 +20500,10 @@ function OneList({ onPick, onBack, onHome, initial }) {
               </div>
             </div>
             {g.stayMore ? <div style={{ fontSize: 13.5, color: t.inkFaint, lineHeight: 1.55, marginTop: 14 }}>{g.stayMore}</div> : null}</div>); })() : null}
+          {/* M1140 (7 Dec 2026, Tricia): on a step page the button into the trip used to sit HERE, in the
+              middle, with the tickets, the tables and the notes still below it — "you want me to sort of
+              exit ... when below there is the link to get the tickets". It now comes once, last. */}
           {g.flow === "steps" ? (<>
-            {g.planStep ? <div style={{ ...secTitle, textAlign: "center", marginBottom: 0 }}>{g.planStep}</div> : null}
-            {planBlock}
             {g.moreTitle ? <div style={{ borderTop: `1px solid ${t.line}`, paddingTop: 26, marginTop: 8 }}>{secHead(g.moreTitle)}</div> : null}
             {picks && g.days ? <div style={{ fontSize: 14.5, color: t.inkFaint, lineHeight: 1.6, fontStyle: "italic", textAlign: "center" }}>{g.days}</div> : null}
             {photoBand(1)}
@@ -20535,7 +20531,7 @@ function OneList({ onPick, onBack, onHome, initial }) {
               {g.dine.map((s, k) => dineCard(s, k))}
             </div>
             <div style={{ marginTop: 16 }}>
-              <div style={{ fontSize: 14, color: t.inkSoft, marginBottom: 8 }}>Somewhere else in mind? Tell us and we'll book the table.</div>
+              <div style={{ fontSize: 14, color: t.inkSoft, marginBottom: 8 }}>Somewhere else in mind? Add it and it goes on your trip.</div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <input value={dineType} onChange={(e) => setDineType(e.target.value)} placeholder="e.g. Le Tout-Paris" style={{ flex: "1 1 220px", fontSize: 15, padding: "12px 13px", border: `1px solid ${t.line}`, borderRadius: 10, background: t.white, color: t.ink, outline: "none" }} />
                 <button onClick={() => { const n = dineType.trim(); if (n) { setDineSel((prev) => ({ ...prev, [n]: { name: n, area: "Your request", note: "We'll book this table for you.", stars: 0 } })); setDineType(""); } }} style={{ background: t.pine, color: t.paper, border: "none", borderRadius: 10, padding: "12px 20px", fontSize: 14, fontWeight: 500, cursor: "pointer" }}>Add →</button>
@@ -20555,6 +20551,7 @@ function OneList({ onPick, onBack, onHome, initial }) {
           {g.steps ? (<div>{secHead(g.stepsTitle || "Your trip, step by step")}<ol style={{ margin: 0, paddingLeft: 22, color: t.inkSoft, fontSize: 15, lineHeight: 1.6 }}>{g.steps.map((s, k) => (<li key={k} style={{ marginBottom: 9 }}><strong style={{ color: t.ink }}>{s.h}</strong>{s.h && s.b ? " — " : ""}{s.b}</li>))}</ol></div>) : null}
           {photoBand(4)}
         </>) : (<div style={{ fontSize: 15, color: t.inkFaint, lineHeight: 1.65 }}>A full insider guide for this experience is coming — the days, the hotels, the access, and the details only we know.</div>)}
+        {g && g.flow === "steps" && g.planStep && planBlock ? <div style={{ borderTop: `1px solid ${t.line}`, paddingTop: 26, marginTop: 8 }}><div style={{ ...secTitle, textAlign: "center", marginBottom: 0 }}>{g.planStep}</div></div> : null}
         {planBlock}
       </div>
     </div>);
@@ -20575,7 +20572,7 @@ function OneList({ onPick, onBack, onHome, initial }) {
         <span style={{ fontSize: 13.5, letterSpacing: "0.05em", color: t.brassLight, fontWeight: 500 }}>{ev.dateLabel}</span>
         <span style={{ fontSize: 14.5, color: "#D8D2C6", lineHeight: 1.55, flex: 1 }}>{ev.blurb}</span>
         {ev.airport ? <span style={{ fontSize: 12.5, color: "#B6C0B6", marginTop: 4 }}>✈ Fly into {ev.airportName} ({ev.airport})</span> : null}
-        <span style={cArw}>Plan this trip →</span>
+        <span style={cArw}>Build this trip →</span>
       </span>
     </button>);
     return (<div style={shell}>
