@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1152";
+const BUILD = "M1153";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -89,6 +89,10 @@ const t = {
   pine: "#20463F", pineSoft: "#3C635B", brass: "#8C6E37", brassLight: "#C9AF7E",
   line: "#E4DDD0", card: "#F3EEE4", mist: "#EDE9E0", white: "#FFFFFF",
 };
+// M1153 (13 Dec 2026, Tricia): "make all of our hearts throughout the site our green color."
+// One heart for the whole site, in pine. The \uFE0E after it tells iPad and iPhone to draw the
+// plain text heart, which takes our colour, and not the red emoji, which ignores it.
+const VOHeart = () => <span style={{ color: t.pine }}>{"\u2665\uFE0E"}</span>;
 const font = { display: "'Cormorant Garamond', Georgia, serif", ui: "'Jost', system-ui, -apple-system, sans-serif" };
 // ══ NEIGHBOURHOODS ═══════════════════════════════════════════════════════════════════════════
 // Where you sleep in a big city is a decision before which hotel, and in some places it matters
@@ -15326,7 +15330,7 @@ function OptionRow({ selected, onClick, title, desc, sub, price, link, linkLabel
     <span style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
       <span style={{ width: 18, height: 18, marginTop: 2, borderRadius: 999, border: `1px solid ${selected ? t.pine : t.line}`, background: selected ? t.pine : t.white, display: "grid", placeItems: "center", flexShrink: 0 }}>{selected && <Check size={12} color={t.paper} />}</span>
       <span>
-        <span style={{ fontSize: 15, color: t.ink, fontWeight: 500 }}>{title}{vo ? <span title="Voyage One favorite" style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".08em", color: t.brass, marginLeft: 9, whiteSpace: "nowrap" }}>VO ♥</span> : null}</span>
+        <span style={{ fontSize: 15, color: t.ink, fontWeight: 500 }}>{title}{vo ? <span title="Voyage One favorite" style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".08em", color: t.brass, marginLeft: 9, whiteSpace: "nowrap" }}>VO <VOHeart /></span> : null}</span>
         {desc && <span style={{ display: "block", fontSize: 12.5, color: t.inkSoft, marginTop: 3, lineHeight: 1.45 }}>{desc}</span>}
         {sub && <span style={{ display: "block", fontSize: 11.5, color: t.inkFaint, marginTop: 3 }}>{sub}</span>}
       </span>
@@ -23933,7 +23937,7 @@ function FavHotelCard({ s, city, cur, sel, onClick, tier: tierProp, prefill, req
       {rating ? <span style={{ position: "absolute", top: 10, right: 10, background: "rgba(34,29,25,.6)", color: t.brassLight, fontSize: 11, fontWeight: 500, padding: "4px 9px", borderRadius: 999 }}>★ {rating}</span> : null}
     </div>
     <div style={{ padding: "14px 16px", flex: 1, minWidth: 0 }}>
-      <div style={{ fontFamily: font.display, fontSize: sel ? 26 : 19, color: t.ink, lineHeight: 1.08 }}>{s.name}{s.vo ? <span title="Voyage One favorite" style={{ fontFamily: font.ui, fontSize: 11, fontWeight: 800, letterSpacing: ".08em", color: t.brass, marginLeft: 9, verticalAlign: "middle", whiteSpace: "nowrap" }}>VO ♥</span> : null}</div>
+      <div style={{ fontFamily: font.display, fontSize: sel ? 26 : 19, color: t.ink, lineHeight: 1.08 }}>{s.name}{s.vo ? <span title="Voyage One favorite" style={{ fontFamily: font.ui, fontSize: 11, fontWeight: 800, letterSpacing: ".08em", color: t.brass, marginLeft: 9, verticalAlign: "middle", whiteSpace: "nowrap" }}>VO <VOHeart /></span> : null}</div>
       {s.area || s.nearbyFrom ? <div style={{ fontSize: 10.5, letterSpacing: ".12em", textTransform: "uppercase", color: t.brass, fontWeight: 500, marginTop: 4 }}>{s.nearbyFrom ? `${NEARBY_LABEL} · ${s.nearbyFrom}${s.area && !sameCity(String(s.area).split("·")[0].split(",")[0], s.nearbyFrom) ? " · " + s.area : ""}` : s.area}</div> : null}
       {/* VIRTUOSO, IN SMALL PRINT. Shown only for a hotel with a verified live Virtuoso property page
           (VIRTUOSO_EVIDENCE, member: true). The word and nothing more — no amenities, no booking
@@ -23947,7 +23951,7 @@ function FavHotelCard({ s, city, cur, sel, onClick, tier: tierProp, prefill, req
         : SHOW_RATES && s.rate ? <div style={{ fontFamily: font.display, fontSize: sel ? 20 : 16.5, color: t.pine, fontWeight: 600, marginTop: 7 }}>{`from ${cur}${s.rate.toLocaleString()}`}<span style={{ fontFamily: font.ui, fontSize: 11, color: t.inkFaint, fontWeight: 400 }}> / night</span></div> : null}
       {sel ? (<>
         {s.ourTake ? <div style={{ fontFamily: font.display, fontStyle: "italic", fontSize: 17, color: t.ink, lineHeight: 1.45, marginTop: 9 }}>{s.ourTake}</div> : null}
-      {s.vo ? <div style={{ fontSize: 12.5, color: t.brass, fontWeight: 600, marginTop: 6, lineHeight: 1.5 }}>VO ♥ Voyage One favorite{s.voNote ? ` — ${s.voNote}` : ""}</div> : null}
+      {s.vo ? <div style={{ fontSize: 12.5, color: t.brass, fontWeight: 600, marginTop: 6, lineHeight: 1.5 }}>VO <VOHeart /> Voyage One favorite{s.voNote ? ` — ${s.voNote}` : ""}</div> : null}
         {s.contact ? <div style={{ fontSize: 12, color: t.inkSoft, lineHeight: 1.55, marginTop: 9, paddingTop: 9, borderTop: `1px solid ${t.line}` }}>{s.contact.addr ? <div>{s.contact.addr}</div> : null}{s.contact.tel ? <div>Tel <a href={"tel:" + String(s.contact.tel).replace(/[^+0-9]/g, "")} style={{ color: "inherit" }}>{s.contact.tel}</a></div> : null}{s.contact.web ? <div>{site ? <a href={brandedLink(site, { kind: "hotel", name: s.name, city })} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} style={{ color: t.pineSoft, textDecoration: "none" }}>{s.contact.web}</a> : s.contact.web}</div> : null}</div> : null}
         <div onClick={(e) => e.stopPropagation()}><PlaceMap name={s.name} city={city} area={s.area} /></div>
         <div style={{ fontSize: 12.5, color: t.brass, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em", marginTop: 10 }}>✓ Your choice</div>
@@ -24019,7 +24023,7 @@ function CompareBox({ n, s, city, info, tierLabel, chosen, onChoose, stayDates, 
         {isUpcoming(s) ? <div style={{ fontSize: 13, color: t.brass, fontWeight: 600, marginBottom: 3 }}>Opening {s.opening}</div> : null}
         {s.status ? <div style={{ fontSize: 12.5, color: "#B0563A", fontWeight: 500, marginBottom: 3, lineHeight: 1.4 }}>{s.status}</div> : null}
         <div style={{ fontFamily: font.display, fontStyle: "italic", fontSize: 16, color: t.ink, lineHeight: 1.45 }}>{s.ourTake || "—"}</div>
-        {s.vo ? <div style={{ fontSize: 12.5, color: t.brass, fontWeight: 600, marginTop: 5, lineHeight: 1.45 }}>VO {"♥"} Voyage One favorite{s.voNote ? ` — ${s.voNote}` : ""}</div> : null}
+        {s.vo ? <div style={{ fontSize: 12.5, color: t.brass, fontWeight: 600, marginTop: 5, lineHeight: 1.45 }}>VO <VOHeart /> Voyage One favorite{s.voNote ? ` — ${s.voNote}` : ""}</div> : null}
       </div>
       {COMPARE_RATES ? (<div style={row}><div style={cap}>For your dates</div>
         {lead ? (<div style={{ fontSize: 14, color: t.ink, lineHeight: 1.5 }}><div>{lead.room}</div><div><strong>{fmtRate(lead.pl)}</strong>{lead.pl.plan ? ` · ${lead.pl.plan}` : ""}</div>{lead.pl.benefits ? <div style={{ color: t.pine, fontSize: 13 }}>{lead.pl.benefits}</div> : null}{lead.pl.cancel ? <div style={{ color: t.inkFaint, fontSize: 12 }}>{lead.pl.cancel}</div> : null}</div>)
@@ -24414,7 +24418,7 @@ function DineCard({ r, city, level, found, onToggle, onDate, onSet, nights }) {
       <span style={{ position: "absolute", top: 10, left: 10, background: "rgba(34,29,25,.62)", color: t.brassLight, fontSize: 11, fontWeight: 600, letterSpacing: ".06em", padding: "4px 9px", borderRadius: 999 }}>{accoladeBadge(r)}</span>
     </div>
     <div style={{ padding: "13px 15px 15px", flex: 1, minWidth: 0 }}>
-      <div style={{ fontFamily: font.display, fontSize: sel ? 24 : 19, color: t.ink, lineHeight: 1.06 }}>{r.n}{r.vo ? <span title="Voyage One favorite" style={{ fontFamily: font.ui, fontSize: 11, fontWeight: 800, letterSpacing: ".08em", color: t.brass, marginLeft: 9, verticalAlign: "middle", whiteSpace: "nowrap" }}>VO ♥</span> : null}</div>
+      <div style={{ fontFamily: font.display, fontSize: sel ? 24 : 19, color: t.ink, lineHeight: 1.06 }}>{r.n}{r.vo ? <span title="Voyage One favorite" style={{ fontFamily: font.ui, fontSize: 11, fontWeight: 800, letterSpacing: ".08em", color: t.brass, marginLeft: 9, verticalAlign: "middle", whiteSpace: "nowrap" }}>VO <VOHeart /></span> : null}</div>
       <div style={{ fontSize: 10.5, letterSpacing: ".12em", textTransform: "uppercase", color: t.brass, fontWeight: 500, marginTop: 4 }}>{level} · {info.area ? info.area + ", " : ""}{r.city}</div>
       {sel ? (<>
         {(r.s >= 1 || r.bob || r.jb || r.w || r.wa || r.r50 || r.r50a || r.r50d || r.r50p || r.msel || r.mgs || r.gt || r.ll || r.gm || r.gmc || r.bib || r.lf || r.op || r.vo) ? <div style={{ fontSize: 11.5, color: t.brass, fontWeight: 500, lineHeight: 1.55, marginTop: 7 }}>
@@ -24442,7 +24446,7 @@ function DineCard({ r, city, level, found, onToggle, onDate, onSet, nights }) {
           {r.bib ? <div>Michelin Bib Gourmand{r.my ? " (" + r.my + ")" : ""}</div> : null}
           {r.lf ? <div>Local Favorite · our pick</div> : null}
           {r.op ? <div>{r.op}</div> : null}
-          {r.vo ? <div style={{ color: t.ink }}>VO ♥ Voyage One favorite{r.voNote ? ` — ${r.voNote}` : ""}</div> : null}
+          {r.vo ? <div style={{ color: t.ink }}>VO <VOHeart /> Voyage One favorite{r.voNote ? ` — ${r.voNote}` : ""}</div> : null}
         </div> : null}
         {info.desc ? <div style={{ fontFamily: font.display, fontStyle: "italic", fontSize: 16, color: t.ink, lineHeight: 1.4, marginTop: 8 }}>{info.desc}</div> : null}
         {address ? <div style={{ fontSize: 12.5, color: t.inkSoft, lineHeight: 1.45, marginTop: 8 }}>{address}</div> : null}
