@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1153";
+const BUILD = "M1154";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -2205,7 +2205,10 @@ const BEST_AVAILABLE = [
   // phased renovation — is BEST AVAILABLE, not Luxury. With it, Baltimore is explorable but never suggested.
   "Four Seasons Hotel Baltimore",
   // BIRMINGHAM, ALABAMA (Tricia, 22 Oct 2026): the Grand Bohemian is BEST AVAILABLE, never Luxury.
-  "Grand Bohemian Hotel Mountain Brook",
+  // M1154 (14 Dec 2026): it became Hotel Wildemont on 1 Oct 2026 (still Autograph Collection; run
+  // by Davidson's Pivot, no longer Kessler). Same tier. The old name stays in this list only so a
+  // trip saved before the change keeps its tier.
+  "Hotel Wildemont", "Grand Bohemian Hotel Mountain Brook",
   // ST. LOUIS (Tricia, 21 Oct 2026): neither hotel reaches the standard — the Ritz-Carlton is Forbes
   // Four-Star, the Four Seasons Recommended at $375 — so both are BEST AVAILABLE, never Luxury.
   "The Ritz-Carlton, St. Louis", "Four Seasons Hotel St. Louis",
@@ -3346,7 +3349,7 @@ const FAVORITES = {
   // Autograph Collection house); the Michelin tables and her own three favourites are the reason
   // the city is here. The key carries the state: "Birmingham" alone is also England.
   "Birmingham, Alabama": [
-    { name: "Grand Bohemian Hotel Mountain Brook", area: "Mountain Brook \u00b7 Lane Park, across from the Botanical Gardens", rate: null, bestAvailable: true, ourTake: "The Kessler house in Mountain Brook, opened in 2015 across from the Botanical Gardens \u2014 a hundred rooms, Habitat on the roof, a wine-blending room, a gallery through the halls, and a spa. Ten minutes from downtown, and on the doorstep of the city's best tables.", contact: { addr: "2655 Lane Park Road, Mountain Brook, AL 35223", web: "marriott.com/en-us/hotels/bhmak-grand-bohemian-hotel-mountain-brook-autograph-collection" } },
+    { name: "Hotel Wildemont", area: "Mountain Brook \u00b7 Lane Park, across from the Botanical Gardens", rate: null, bestAvailable: true, ourTake: "The Autograph Collection house in Mountain Brook, across from the Botanical Gardens, known until October 2026 as the Grand Bohemian \u2014 ninety-nine rooms and suites, Habitat Feed & Social on the roof, wine blending with Raymond Vineyards, a gallery, a pool and a spa. Ten minutes from downtown, and on the doorstep of the city's best tables.", contact: { addr: "2655 Lane Park Road, Mountain Brook, AL 35223", web: "hotelwildemont.com" } },
   ],
   "Minneapolis": [
     { name: "Four Seasons Hotel Minneapolis", area: "Downtown \u00b7 Hennepin Avenue, by the river", rate: null, ourTake: "Opened in 2022 on the top floors of a new tower a block from the Mississippi \u2014 222 rooms and 39 suites from the twenty-third floor up, Gavin Kaysen's Mara and Socca, a six-room spa, and both an indoor pool and an outdoor one with a terrace for the four months it matters. Luxury, by instruction.", contact: { addr: "245 Hennepin Avenue, Minneapolis, MN 55401", web: "fourseasons.com/minneapolis" } },
@@ -11233,7 +11236,7 @@ const HOTEL_AMENITY = {
   "Four Seasons Resort Rancho Encantado Santa Fe": { spa: "The Spa at Four Seasons Resort Rancho Encantado", fishing: "fly" },
   "Four Seasons Resort and Residences Jackson Hole": { spa: "The Spa at Four Seasons Jackson Hole", fishing: "fly" },
   "Four Seasons Resort and Residences Napa Valley": { spa: "Spa Talisa" },
-  "Grand Bohemian Hotel Mountain Brook": { spa: "Poseidon Spa" },
+  "Hotel Wildemont": { spa: "The Spa at Hotel Wildemont" },
   "Grand Wailea, A Waldorf Astoria Resort": { spa: "Kilolani Spa & Salon" },
   "Halekulani": { spa: "SpaHalekulani" },
   "Hotel Bardo Savannah": { spa: "Saltgrass Spa" },
