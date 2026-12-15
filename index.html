@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1155";
+const BUILD = "M1157";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -23934,6 +23934,17 @@ function useSabreRates(hotel, lat, lng, checkIn, checkOut, pax, enabled) {
   return state;
 }
 const usd = (n, cents) => (n == null || isNaN(n) ? "" : "$" + Number(n).toLocaleString("en-US", cents ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 }));
+// M1157 (15 Dec 2026, Tricia): "Shouldn't the rates exclude taxes? That is how all the sites quote
+// it." The headline is now the nightly rate BEFORE tax, as a hotel's own site quotes it, and the
+// tax and the full total sit directly beneath so the bill is never a surprise (hers at the Faena:
+// $1,500 a night quoted, almost $4,000 for two nights).
+const sabreNight = (x, nights) => (x && x.beforeTax != null && nights > 0 ? x.beforeTax / nights : x && x.perNight != null ? x.perNight : null);
+const sabreTax = (x) => (x && x.total != null && x.beforeTax != null ? Math.max(0, x.total - x.beforeTax) : x && x.taxes != null ? x.taxes : null);
+function sabreFrom(d) {
+  const all = []; (d.rooms || []).filter((g) => !g.accessible).forEach((g) => g.rates.forEach((x) => { if (x.beforeTax != null || x.total != null) all.push({ room: g.room, x }); }));
+  all.sort((a, b) => (a.x.beforeTax != null ? a.x.beforeTax : a.x.total) - (b.x.beforeTax != null ? b.x.beforeTax : b.x.total));
+  return { lowest: all[0] || null, lowestRefundable: all.find((r) => r.x.refundable === true) || null };
+}
 const nightDay = (iso) => { try { return new Date(iso + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); } catch (e) { return iso; } };
 // The rate's name as a person would say it. Marriott's short names are abbreviations ("Ppy Norf
 // Nochg Breakfast") and its description leads with the words in full; Accor's carry the meal code
@@ -23954,8 +23965,9 @@ function SabreRateRow({ room, x, nights, on, onPick }) {
   return (<div style={{ border: `1.5px solid ${on ? t.pine : t.line}`, background: on ? t.mist : t.white, borderRadius: 12, padding: "12px 14px", marginTop: 8 }}>
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
       <div style={{ fontSize: 15, fontWeight: 600, color: t.ink, lineHeight: 1.3, flex: "1 1 200px", minWidth: 0 }}>{sabrePlanLabel(x)}</div>
-      <div style={{ textAlign: "right" }}><span style={{ fontFamily: font.display, fontSize: 22, fontWeight: 700, color: t.ink }}>{usd(x.total, true)}</span><div style={{ fontSize: 11.5, color: t.inkSoft }}>{nights} {nights === 1 ? "night" : "nights"}, tax included{x.perNight ? ` · ${usd(x.perNight)} a night` : ""}</div></div>
+      <div style={{ textAlign: "right" }}><span style={{ fontFamily: font.display, fontSize: 22, fontWeight: 700, color: t.ink }}>{usd(sabreNight(x, nights))}</span><span style={{ fontSize: 12, color: t.inkSoft }}> a night, before tax</span></div>
     </div>
+    <div style={{ fontSize: 13, color: t.ink, marginTop: 6, lineHeight: 1.5, background: t.card, borderRadius: 8, padding: "7px 10px" }}>{nights} {nights === 1 ? "night" : "nights"}: {x.beforeTax != null ? <span>{usd(x.beforeTax, true)} before tax{sabreTax(x) != null ? <span> + {usd(sabreTax(x), true)} tax</span> : null} = </span> : null}<strong>{usd(x.total, true)} total with tax</strong></div>
     <div style={{ fontSize: 13, fontWeight: 700, color: flag.color, marginTop: 6, letterSpacing: ".02em" }}>{flag.text}{x.refundable === true && x.cancel ? <span style={{ fontWeight: 500, color: t.inkSoft }}> {"·"} {x.cancel}</span> : null}</div>
     <div style={{ fontSize: 12.5, color: t.inkSoft, marginTop: 3, lineHeight: 1.5 }}>{[x.breakfast === true ? "Breakfast included" : x.breakfast === false ? "Room only" : null, x.prepaid === true ? "Paid in full when booked" : x.prepaid === false ? "Paid at the hotel" : null, x.limited ? "Few left" : null].filter(Boolean).join(" · ")}</div>
     {x.nightly && x.nightly.length ? (<div style={{ marginTop: 8, paddingTop: 8, borderTop: `1px solid ${t.line}` }}>
@@ -23971,13 +23983,13 @@ function SabreRooms({ hotel, info, stayDates, pax, chosen, onChoose, onStatus })
   const [allRooms, setAllRooms] = useState(false);
   const [open, setOpen] = useState({});
   const [access, setAccess] = useState(false);
-  useEffect(() => { if (onStatus) onStatus(st.status === "ok" ? "ok" : st.status === "loading" ? "loading" : "none"); }, [st.status]);
+  useEffect(() => { if (onStatus) onStatus(st.status === "ok" ? "ok" : st.status === "loading" ? "loading" : st.reason === "no-rates" ? "no-rates" : "none"); }, [st.status]);
   if (!stayDates || !stayDates.checkIn || !stayDates.checkOut) return null;
   const box = { marginTop: 14, padding: "16px 18px", background: t.white, border: `1px solid ${t.line}`, borderRadius: 12 };
   const head = <div style={{ fontFamily: font.display, fontSize: 22, fontWeight: 700, color: t.ink, lineHeight: 1.2 }}>Rooms and rates for your dates</div>;
   if (st.status === "loading") return (<div onClick={(e) => e.stopPropagation()} style={box}>{head}<div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13.5, color: t.pine, fontWeight: 600, marginTop: 8 }}><span className="vo-spin sm" aria-hidden="true" />Checking live rates for {nightDay(stayDates.checkIn)} to {nightDay(stayDates.checkOut)}</div></div>);
   if (st.status !== "ok") {
-    if (st.reason === "no-rates") return (<div onClick={(e) => e.stopPropagation()} style={box}>{head}<div style={{ fontSize: 13.5, color: t.inkSoft, lineHeight: 1.6, marginTop: 6 }}>No rate is on sale here for {nightDay(stayDates.checkIn)} to {nightDay(stayDates.checkOut)}. That can mean the hotel is full, asks for a longer stay, or has not yet opened these dates. Its own site may show more.</div></div>);
+    if (st.reason === "no-rates") return (<div onClick={(e) => e.stopPropagation()} style={box}>{head}<div style={{ fontSize: 13.5, color: t.inkSoft, lineHeight: 1.6, marginTop: 6 }}>No rate is on sale here for {nightDay(stayDates.checkIn)} to {nightDay(stayDates.checkOut)}. That can mean the hotel is full, asks for a longer stay, or has not yet opened these dates. Try moving the stay by a night or two.</div></div>);
     return null;   // not carried by Sabre, no map position yet, or no answer: the hotel's own link stays, nothing is invented
   }
   const d = st.data; const nights = d.nights;
@@ -23985,7 +23997,7 @@ function SabreRooms({ hotel, info, stayDates, pax, chosen, onChoose, onStatus })
   const list = (allRooms ? rooms : rooms.slice(0, 4));
   const isOn = (g, x) => !!(chosen && chosen.name === g.room && chosen.plan && chosen.plan.plan === sabrePlanLabel(x) && Number(chosen.plan.price) === Number(x.total));
   const pick = (g, x) => { if (isOn(g, x)) { onChoose(null, null); return; }
-    onChoose({ name: g.room, beds: g.bed || null, size: null }, { plan: sabrePlanLabel(x), price: x.total, currency: "USD", perNight: false, cancel: x.refundable === true ? ("Refundable" + (x.cancel ? " · " + x.cancel : "")) : x.refundable === false ? "Non-refundable" : "Refund terms not stated" }); };
+    onChoose({ name: g.room, beds: g.bed || null, size: null }, { plan: sabrePlanLabel(x), price: x.total, currency: "USD", perNight: false, cancel: "total with tax \u00b7 " + (x.refundable === true ? ("Refundable" + (x.cancel ? " · " + x.cancel : "")) : x.refundable === false ? "Non-refundable" : "Refund terms not stated") }); };
   const roomBlock = (g, k) => { const showAll = !!open[g.room + k]; const rs = showAll ? g.rates : g.rates.slice(0, 3); return (<div key={g.room + k} style={{ marginTop: 16 }}>
     <div style={{ fontFamily: font.display, fontSize: 20, fontWeight: 600, color: t.ink, lineHeight: 1.15 }}>{g.room}</div>
     <div style={{ fontSize: 12, color: t.brass, letterSpacing: ".06em", marginTop: 2 }}>{[g.bed, g.view, g.accessible ? "Accessible room" : null].filter(Boolean).join(" · ")}</div>
@@ -23994,8 +24006,8 @@ function SabreRooms({ hotel, info, stayDates, pax, chosen, onChoose, onStatus })
   </div>); };
   return (<div onClick={(e) => e.stopPropagation()} style={box}>
     {head}
-    <div style={{ fontSize: 13, color: t.inkSoft, lineHeight: 1.55, marginTop: 5 }}>Live rates for {nightDay(d.checkIn)} to {nightDay(d.checkOut)} {"·"} {nights} {nights === 1 ? "night" : "nights"} {"·"} {d.guests} {d.guests === 1 ? "guest" : "guests"}, one room. Totals include tax. A rate can change until it is booked.</div>
-    {d.from && d.from.lowest ? <div style={{ fontSize: 13.5, color: t.ink, marginTop: 8, lineHeight: 1.55 }}>From <strong>{usd(d.from.lowest.total, true)}</strong> for the stay{d.from.lowest.refundable === false && d.from.lowestRefundable ? <span> {"·"} refundable from <strong>{usd(d.from.lowestRefundable.total, true)}</strong></span> : d.from.lowest.refundable === true ? <span style={{ color: t.pine, fontWeight: 600 }}> {"·"} refundable</span> : null}</div> : null}
+    <div style={{ fontSize: 13, color: t.inkSoft, lineHeight: 1.55, marginTop: 5 }}>Live rates for {nightDay(d.checkIn)} to {nightDay(d.checkOut)} {"·"} {nights} {nights === 1 ? "night" : "nights"} {"·"} {d.guests} {d.guests === 1 ? "guest" : "guests"}, one room. Rates are per night before tax, as hotels quote them, with the tax and the full total beneath each one. A hotel's own resort or service fee, where it charges one, may be extra. A rate can change until it is booked.</div>
+    {(() => { const f = sabreFrom(d); if (!f.lowest) return null; const lo = f.lowest.x, rf = f.lowestRefundable ? f.lowestRefundable.x : null; return (<div style={{ fontSize: 13.5, color: t.ink, marginTop: 8, lineHeight: 1.55 }}>From <strong>{usd(sabreNight(lo, nights))}</strong> a night before tax{lo.refundable === true ? <span style={{ color: t.pine, fontWeight: 600 }}> {"·"} refundable</span> : rf ? <span> {"·"} refundable from <strong>{usd(sabreNight(rf, nights))}</strong> a night</span> : null}</div>); })()}
     {list.map(roomBlock)}
     {rooms.length > 4 ? <button type="button" onClick={(e) => { e.stopPropagation(); setAllRooms(!allRooms); }} style={{ marginTop: 16, background: "none", border: `1px solid ${t.line}`, borderRadius: 999, padding: "9px 18px", color: t.ink, fontSize: 13.5, fontFamily: font.ui, cursor: "pointer" }}>{allRooms ? "Show fewer rooms" : `Show all ${rooms.length} rooms and suites`}</button> : null}
     {acc.length ? (<div style={{ marginTop: 14 }}><button type="button" onClick={(e) => { e.stopPropagation(); setAccess(!access); }} style={{ background: "none", border: "none", color: t.pine, fontSize: 13, fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 3, cursor: "pointer", padding: 0, fontFamily: font.ui }}>{access ? "Hide accessible rooms" : `Accessible rooms (${acc.length})`}</button>{access ? acc.map(roomBlock) : null}</div>) : null}
@@ -24059,7 +24071,9 @@ function FavHotelCard({ s, city, cur, sel, onClick, tier: tierProp, prefill, req
         {s.contact ? <div style={{ fontSize: 12, color: t.inkSoft, lineHeight: 1.55, marginTop: 9, paddingTop: 9, borderTop: `1px solid ${t.line}` }}>{s.contact.addr ? <div>{s.contact.addr}</div> : null}{s.contact.tel ? <div>Tel <a href={"tel:" + String(s.contact.tel).replace(/[^+0-9]/g, "")} style={{ color: "inherit" }}>{s.contact.tel}</a></div> : null}{s.contact.web ? <div>{site ? <a href={brandedLink(site, { kind: "hotel", name: s.name, city })} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} style={{ color: t.pineSoft, textDecoration: "none" }}>{s.contact.web}</a> : s.contact.web}</div> : null}</div> : null}
         <div onClick={(e) => e.stopPropagation()}><PlaceMap name={s.name} city={city} area={s.area} /></div>
         <div style={{ fontSize: 12.5, color: t.brass, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em", marginTop: 10 }}>✓ Your choice</div>
-      </>) : <div style={{ fontSize: 11.5, color: t.inkFaint, marginTop: 6 }}>Tap for details →</div>}
+      </>) : (/* M1156 (15 Dec 2026, Tricia): "make 'tap for details' ... bigger and bolder." It is the way in to
+            the rooms and rates, so it now reads as a button, and says so when the trip has dates. */
+        <div style={{ display: "inline-block", marginTop: 10, background: t.pine, color: t.paper, fontFamily: font.ui, fontSize: 14.5, fontWeight: 700, letterSpacing: ".03em", padding: "9px 16px", borderRadius: 999 }}>{stayDates && stayDates.checkIn && stayDates.checkOut ? "Tap for rooms and rates" : "Tap for details"} {"\u2192"}</div>)}
       {onCmp ? <button type="button" disabled={!cmpOn && cmpFull} onClick={(e) => { e.preventDefault(); e.stopPropagation(); onCmp(); }} style={{ marginTop: 9, background: cmpOn ? t.pine : "none", color: cmpOn ? t.paper : (cmpFull ? t.inkFaint : t.pine), border: `1px solid ${cmpOn ? t.pine : (cmpFull ? t.line : t.pine)}`, borderRadius: 999, padding: "6px 13px", fontSize: 12, fontWeight: 700, fontFamily: font.ui, letterSpacing: ".04em", cursor: !cmpOn && cmpFull ? "default" : "pointer" }}>{cmpOn ? "\u2713 Comparing" : cmpFull ? "Three already chosen" : "+ Compare"}</button> : null}
     </div>
     {sel ? (<div style={{ flexBasis: "100%", padding: "0 16px 16px", borderTop: `1px solid ${t.line}` }}>
@@ -24070,7 +24084,9 @@ function FavHotelCard({ s, city, cur, sel, onClick, tier: tierProp, prefill, req
           with the room and rate they chose. RoomPicker and api/rooms.js stay in the code, unused here,
           for the Sabre build. Universal — every hotel. */}
       {(!isUpcoming(s) || s.taking) ? <SabreRooms hotel={s.name} info={info} stayDates={stayDates} pax={pax} chosen={roomChosen} onChoose={chooseRoom} onStatus={setLiveRates} /> : null}
-      {(!isUpcoming(s) || s.taking) && site ? (<div onClick={(e) => e.stopPropagation()} style={{ marginTop: 14, padding: "14px 16px", background: t.white, border: `1px solid ${t.line}`, borderRadius: 12 }}>
+      {/* M1157: the way out to the hotel's own site is only for a hotel Sabre does not carry. Where Sabre has
+          the hotel (rates showing, being checked, or none on sale for the dates) the rooms are chosen here. */}
+      {(!isUpcoming(s) || s.taking) && site && liveRates === "none" ? (<div onClick={(e) => e.stopPropagation()} style={{ marginTop: 14, padding: "14px 16px", background: t.white, border: `1px solid ${t.line}`, borderRadius: 12 }}>
         <a href={brandedLink(site, { kind: "hotel", name: s.name, city })} target="_blank" rel="noopener noreferrer" style={{ fontFamily: font.display, fontSize: 20, fontWeight: 700, color: t.pine, textDecoration: "none" }}>See the rooms and suites at {s.name} →</a>
         <div style={{ fontSize: 13.5, color: t.inkSoft, lineHeight: 1.6, marginTop: 6 }}>{liveRates === "ok" ? `Opens ${s.name}'s own site, for its photographs of each room.` : `Opens ${s.name}'s own site. Choose your room and note its rate, then come back here to reserve it through Voyage One.`}</div>
       </div>) : null}
@@ -24111,7 +24127,8 @@ function CompareBox({ n, s, city, info, tierLabel, chosen, onChoose, stayDates, 
   const photo = (s.photo && bad !== s.photo) ? s.photo : info.photo;
   const site = s.site || info.site || (s.contact && s.contact.web ? "https://" + s.contact.web.replace(/^https?:\/\//, "") : null);
   const live = useSabreRates(s.name, info && info.lat, info && info.lng, stayDates && stayDates.checkIn, stayDates && stayDates.checkOut, pax, COMPARE_RATES && !!stayDates);
-  const from = live.status === "ok" && live.data.from ? live.data.from : null;
+  const cf = live.status === "ok" ? sabreFrom(live.data) : null;
+  const inSabre = live.status === "ok" || live.reason === "no-rates";
   const ve = virtuosoEvidence(s.name);
   const row = { padding: "10px 0", borderTop: `1px solid ${t.line}` };
   const cap = { fontSize: 10.5, letterSpacing: ".14em", textTransform: "uppercase", color: t.brass, fontWeight: 600, marginBottom: 3 };
@@ -24130,18 +24147,19 @@ function CompareBox({ n, s, city, info, tierLabel, chosen, onChoose, stayDates, 
         <div style={{ fontFamily: font.display, fontStyle: "italic", fontSize: 16, color: t.ink, lineHeight: 1.45 }}>{s.ourTake || "—"}</div>
         {s.vo ? <div style={{ fontSize: 12.5, color: t.brass, fontWeight: 600, marginTop: 5, lineHeight: 1.45 }}>VO <VOHeart /> Voyage One favorite{s.voNote ? ` — ${s.voNote}` : ""}</div> : null}
       </div>
-      {COMPARE_RATES && stayDates ? (<div style={row}><div style={cap}>For your dates{live.status === "ok" ? ` \u00b7 ${live.data.nights} ${live.data.nights === 1 ? "night" : "nights"}, tax included` : ""}</div>
-        {from && from.lowest ? (<div style={{ fontSize: 14, color: t.ink, lineHeight: 1.5 }}>
-            <div>From <strong style={{ fontFamily: font.display, fontSize: 20 }}>{usd(from.lowest.total, true)}</strong>{from.lowest.perNight ? <span style={{ color: t.inkSoft, fontSize: 12.5 }}> {"\u00b7"} {usd(from.lowest.perNight)} a night</span> : null}</div>
-            <div style={{ fontSize: 12.5, color: t.inkSoft }}>{from.lowest.room}</div>
-            <div style={{ fontSize: 12.5, fontWeight: 700, color: from.lowest.refundable === true ? t.pine : from.lowest.refundable === false ? "#B0563A" : t.inkSoft }}>{from.lowest.refundable === true ? "Refundable" : from.lowest.refundable === false ? "Non-refundable" : "Refund terms not stated"}</div>
-            {from.lowest.refundable === false && from.lowestRefundable ? <div style={{ fontSize: 12.5, color: t.ink, marginTop: 3 }}>Refundable from <strong>{usd(from.lowestRefundable.total, true)}</strong></div> : null}
+      {COMPARE_RATES && stayDates ? (<div style={row}><div style={cap}>For your dates{live.status === "ok" ? ` \u00b7 ${live.data.nights} ${live.data.nights === 1 ? "night" : "nights"}` : ""}</div>
+        {cf && cf.lowest ? (<div style={{ fontSize: 14, color: t.ink, lineHeight: 1.5 }}>
+            <div>From <strong style={{ fontFamily: font.display, fontSize: 20 }}>{usd(sabreNight(cf.lowest.x, live.data.nights))}</strong><span style={{ color: t.inkSoft, fontSize: 12.5 }}> a night, before tax</span></div>
+            <div style={{ fontSize: 12.5, color: t.ink }}>{usd(cf.lowest.x.total, true)} total with tax</div>
+            <div style={{ fontSize: 12.5, color: t.inkSoft }}>{cf.lowest.room}</div>
+            <div style={{ fontSize: 12.5, fontWeight: 700, color: cf.lowest.x.refundable === true ? t.pine : cf.lowest.x.refundable === false ? "#B0563A" : t.inkSoft }}>{cf.lowest.x.refundable === true ? "Refundable" : cf.lowest.x.refundable === false ? "Non-refundable" : "Refund terms not stated"}</div>
+            {cf.lowest.x.refundable !== true && cf.lowestRefundable ? <div style={{ fontSize: 12.5, color: t.ink, marginTop: 3 }}>Refundable from <strong>{usd(sabreNight(cf.lowestRefundable.x, live.data.nights))}</strong> a night {"·"} {usd(cf.lowestRefundable.x.total, true)} with tax</div> : null}
           </div>)
           : live.status === "loading" ? <div style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12.5, color: t.pine, fontWeight: 600 }}><span className="vo-spin sm" aria-hidden="true" />Checking live rates</div>
-          : <div style={{ fontSize: 12.5, color: t.inkFaint, fontStyle: "italic" }}>{live.reason === "no-rates" ? "No rate on sale for these dates" : "No live rate; see the hotel's own site"}</div>}
+          : <div style={{ fontSize: 12.5, color: t.inkFaint, fontStyle: "italic" }}>{live.reason === "no-rates" ? "No rate on sale for these dates" : "No live rate for this hotel"}</div>}
       </div>) : null}
       <div style={row}>
-        {site && (!isUpcoming(s) || s.taking) ? <a href={brandedLink(site, { kind: "hotel", name: s.name, city })} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13.5, fontWeight: 600, color: t.pine, textDecoration: "underline", textUnderlineOffset: 3 }}>See its rooms and suites {"→"}</a> : <span style={{ fontSize: 13, color: t.inkFaint }}>{" "}</span>}
+        {site && (!isUpcoming(s) || s.taking) && !inSabre && live.status !== "loading" ? <a href={brandedLink(site, { kind: "hotel", name: s.name, city })} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13.5, fontWeight: 600, color: t.pine, textDecoration: "underline", textUnderlineOffset: 3 }}>See its rooms and suites {"→"}</a> : <span style={{ fontSize: 13, color: t.inkFaint }}>{" "}</span>}
       </div>
       {chosen ? <div style={{ marginTop: 6, fontSize: 12.5, color: t.brass, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em", padding: "12px 0" }}>{"✓"} Your choice</div>
         : <button type="button" onClick={onChoose} style={{ marginTop: 6, background: t.pine, color: t.paper, border: "none", fontFamily: font.ui, fontSize: 14, fontWeight: 700, letterSpacing: ".04em", padding: "13px 18px", borderRadius: 999, cursor: "pointer" }}>Choose this hotel</button>}
