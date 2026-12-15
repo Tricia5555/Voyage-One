@@ -1,5 +1,14 @@
 // api/sabre-rates.js — one of OUR hotels, the client's dates: its rooms and rates, from Sabre.
 //
+// SABRE6 (15 Dec 2026), from the live Gritti Palace answer (a Marriott hotel, priced in euros):
+// (1) Sabre groups consecutive nights at the same rate into ONE line (10 to 12 May = two nights),
+// so four nights showed as three; each line is now spread over the nights it covers. (2) Marriott
+// calls every room "GUEST ROOM" and puts the category in the part before it ("DELUXE", "VENETIAN",
+// "GIGLIO PRESTIGE", "LANDMARK GRAND CANAL"), so four different rooms were merged into one; the
+// category is now part of the name. (3) The view is read from the description when Sabre's own
+// view field is empty. (4) A non-refundable rate no longer carries a cancellation sentence.
+// (5) Sabre's own AccessibleRoom flag is used.
+//
 // SABRE5 (15 Dec 2026), from the first live answer (Faena New York): (1) Sabre lists the nights
 // one by one only when the rate CHANGES during the stay; when it is the same every night the list
 // was empty, so it is now filled from the before-tax total and marked "same rate each night".
@@ -129,12 +138,26 @@ function cancelText(cp) {
 const ROOMISH = /\b(room|suite|king|queen|twin|double|villa|studio|apartment|bedroom|loft|penthouse|residence|cottage|bungalow|cabana|pavilion|chalet|tent|casita)\b/i;
 const RATEISH = /\b(prepay|prepaid|refund|nonref|rate|change|changes|breakfast|member|advance|pay|deposit|cancel|saver|flexible|package|offer|stay)\b/i;
 const ACCESS = /\b(a\s?ccessible|accessib\w*|mobility|hearing|roll\W?i\s?n|ada)\b/i;
+const GENERIC = /^(guest\s+)?rooms?$|^suite$|^\d+\s+bedroom(\s+suite)?$|^(king|queen|twin|double)(\s+room)?$/i;
 function roomName(text, fallback) {
   const parts = String(text || "").split(",").map((x) => x.trim()).filter(Boolean);
-  const hit = parts.find((p) => ROOMISH.test(p) && !RATEISH.test(p) && !/^\d/.test(p));
-  const raw = hit || fallback || "Room";
+  const k = parts.findIndex((p) => ROOMISH.test(p) && !RATEISH.test(p) && !/^\d/.test(p));
+  let raw = k >= 0 ? parts[k] : (fallback || "Room");
+  // "DELUXE, GUEST ROOM" → "Deluxe Guest Room": a bare "guest room" takes the category before it.
+  if (k > 0 && GENERIC.test(parts[k]) && !RATEISH.test(parts[k - 1]) && !/\d/.test(parts[k - 1]) && parts[k - 1].split(" ").length <= 4) raw = parts[k - 1] + " " + parts[k];
   const clean = raw.replace(/\b(mobility|hearing|and|a\s?ccessible|accessible)\b/gi, " ").replace(/\s+/g, " ").trim();
   return title(clean || raw);
+}
+const viewFrom = (text) => { const p = String(text || "").split(",").map((x) => x.trim()).find((x) => /\bviews?$/i.test(x) && !ROOMISH.test(x.replace(/\bviews?$/i, ""))); return p ? title(p) : null; };
+// One Sabre line can cover several nights at the same rate: spread it over each night it covers.
+function nightsOf(list, factor) {
+  const out = [];
+  for (const n of list) {
+    const amt = num(n.AmountBeforeTax) != null ? num(n.AmountBeforeTax) : num(n.AmountAfterTax); if (amt == null || !DAY.test(n.StartDate || "")) continue;
+    const a = Date.parse(n.StartDate), b = DAY.test(n.EndDate || "") ? Date.parse(n.EndDate) : a + 86400000; const span = Math.max(1, Math.round((b - a) / 86400000));
+    for (let k = 0; k < Math.min(span, 60); k++) out.push({ date: new Date(a + k * 86400000).toISOString().slice(0, 10), amount: money(amt * factor) });
+  }
+  return out;
 }
 function shape(json, d1, nightsN) {
   const d = json && json.GetHotelDetailsRS && json.GetHotelDetailsRS.HotelDetailsInfo; if (!d) return null;
@@ -142,7 +165,7 @@ function shape(json, d1, nightsN) {
   const groups = new Map();
   for (const r of rr) {
     const bed = arr(r.BedTypeOptions && r.BedTypeOptions.BedTypes).flatMap((b) => arr(b.BedType)).map((b) => (b.Count > 1 ? b.Count + " " : "") + (b.Description || "")).filter(Boolean).join(", ") || null;
-    const view = r.RoomViewDescription || null; const text = arr(r.RoomDescription && r.RoomDescription.Text).join(" ").trim();
+    const text = arr(r.RoomDescription && r.RoomDescription.Text).join(" ").trim();
     for (const p of arr(r.RatePlans && r.RatePlans.RatePlan)) {
       const nat = p.RateInfo || {}, conv = p.ConvertedRateInfo || nat; const cps = arr((conv.CancelPenalties || nat.CancelPenalties || {}).CancelPenalty); const cp = cps[0];
       const total = money(conv.AmountAfterTax), before = money(conv.AmountBeforeTax);
@@ -152,21 +175,22 @@ function shape(json, d1, nightsN) {
       const useConv = conv !== nat && convNights.length > 0;   // Sabre's own dollar nights, when it sends them
       const f = differs && num(nat.AmountBeforeTax) ? num(conv.AmountBeforeTax) / num(nat.AmountBeforeTax) : 1;
       const src = useConv ? convNights : natNights;
-      let nightly = src.map((n) => ({ date: n.StartDate || null, amount: money((num(n.AmountBeforeTax) != null ? num(n.AmountBeforeTax) : num(n.AmountAfterTax)) * (useConv ? 1 : f)) })).filter((n) => n.amount != null);
+      let nightly = nightsOf(src, useConv ? 1 : f);
       let sameEachNight = false;
       if (!nightly.length && before != null && nightsN > 0) { sameEachNight = true; const each = money(before / nightsN); nightly = Array.from({ length: nightsN }, (_, k) => ({ date: new Date(Date.parse(d1) + k * 86400000).toISOString().slice(0, 10), amount: each })); }
       const meals = p.MealsIncluded || {};
-      const accessible = ACCESS.test(text);
+      const accessible = r.AccessibleRoom === true || ACCESS.test(text);
+      const view = r.RoomViewDescription || viewFrom(text);
       const name = roomName(text, r.RoomType || (r.RoomDescription && r.RoomDescription.Name));
       const key = norm(name) + "|" + norm(bed) + "|" + (accessible ? "a" : "");
       if (!groups.has(key)) groups.set(key, { room: name, sabreType: title(r.RoomType || ""), bed, view, accessible, rates: [] });
       const g0 = groups.get(key); if (!g0.view && view) g0.view = view;
       const dup = g0.rates.find((x) => x.plan === title(p.RatePlanName || "") && x.total === total); if (dup) continue;
       groups.get(key).rates.push({ plan: title(p.RatePlanName || (r.RoomDescription && r.RoomDescription.Name) || "Rate"), detail: text ? title(text) : null,
-        refundable: cp && typeof cp.Refundable === "boolean" ? cp.Refundable : null, cancel: cancelText(cp), prepaid: typeof p.PrepaidIndicator === "boolean" ? p.PrepaidIndicator : null,
+        refundable: cp && typeof cp.Refundable === "boolean" ? cp.Refundable : null, cancel: cp && cp.Refundable === false ? null : cancelText(cp), prepaid: typeof p.PrepaidIndicator === "boolean" ? p.PrepaidIndicator : null,
         breakfast: typeof meals.Breakfast === "boolean" ? meals.Breakfast : null, meal: meals.MealPlanDescription || null,
         total, beforeTax: before, taxes: money(conv.Taxes && conv.Taxes.Amount), perNight: money(conv.AverageNightlyRate),
-        nightly, sameEachNight, nightlyNote: nightly.length ? (sameEachNight ? "Same rate each night, before tax" : "Each night before tax") + (differs && !useConv ? "; the hotel prices in " + nat.CurrencyCode + ", shown in dollars at Sabre's rate for this stay" : "") : null,
+        nightly, sameEachNight, nightlyNote: nightly.length ? (sameEachNight || (nightly.length > 1 && nightly.every((n) => n.amount === nightly[0].amount)) ? "Same rate each night, before tax" : "Each night before tax") + (differs && !useConv ? "; the hotel prices in " + nat.CurrencyCode + ", shown in dollars at Sabre's rate for this stay" : "") : null,
         hotelCurrency: differs ? nat.CurrencyCode : null, hotelTotal: differs ? money(nat.AmountAfterTax) : null, limited: String(p.LimitedAvailability) === "true" });
     }
   }
