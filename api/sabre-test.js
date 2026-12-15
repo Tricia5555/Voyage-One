@@ -1,6 +1,9 @@
 // api/sabre-test.js — "does our Sabre login work, and what does Sabre send back for hotels?"
 //
-// SABRE1 (15 Dec 2026). A DIAGNOSTIC ONLY. It signs in to Sabre with the three settings in Vercel
+// SABRE2 (15 Dec 2026). A DIAGNOSTIC ONLY. (SABRE1 proved the sign-in works on the live system;
+// its hotel request was in the old v2 shape, which v4 and v5 reject, and v2/v3 are retired.
+// This one asks in the v4 shape, three ways, and prints the first hotel exactly as Sabre sends it.)
+// It signs in to Sabre with the three settings in Vercel
 // and asks for hotels near one airport on one pair of dates. It books nothing, holds nothing and
 // changes nothing. Delete this file once the real hotel code is live.
 //
@@ -41,16 +44,15 @@ async function post(url, headers, body, ms) {
   finally { clearTimeout(tm); }
 }
 
-function hotelBody(pcc, near, d1, d2, shape) {
-  const stay = { StartDate: d1, EndDate: d2 };
-  const rate = { ConvertedRateInfoOnly: false, CurrencyCode: "USD", BestOnly: "2", PrepaidQualifier: "IncludePrepaid",
-    Rooms: { Room: [{ Index: 1, Adults: 2, Children: 0 }] }, InfoSource: "100,110,112,113" };
-  if (shape === "StayDateTimeRange") rate.StayDateTimeRange = stay; else rate.StayDateRange = stay;
-  const rq = { SearchCriteria: { OffSet: 1, SortBy: "TotalRate", SortOrder: "DESC", PageSize: 10, TierLabels: false,
-    GeoSearch: { GeoRef: { Radius: 20, UOM: "MI", RefPoint: { Value: near, ValueContext: "CODE", RefPointType: "6" } } },
-    RateInfoRef: rate } };
-  if (pcc) rq.POS = { Source: { PseudoCityCode: pcc } };
-  return JSON.stringify({ GetHotelAvailRQ: rq });
+function hotelBody(near, d1, d2, variant) {
+  const rate = { StayDateTimeRange: { StartDate: d1, EndDate: d2 }, Rooms: { Room: [{ Index: 1, Adults: 2 }] } };
+  const sc = { GeoSearch: { GeoRef: { Radius: 20, UOM: "MI", RefPoint: { Value: near, ValueContext: "CODE", RefPointType: "6" } } }, RateInfoRef: rate };
+  if (variant !== "minimal") {
+    Object.assign(sc, { OffSet: 1, SortBy: "TotalRate", PageSize: 10, RateDetailsInd: true });
+    Object.assign(rate, { CurrencyCode: "USD", PrepaidQualifier: "IncludePrepaid", ConvertedRateInfoOnly: false },
+      variant === "all sources" ? { RateSource: "100,110,112,113", BestOnly: "2" } : { RateSource: "100", BestOnly: "1" });
+  }
+  return JSON.stringify({ GetHotelAvailRQ: { SearchCriteria: sc } });
 }
 
 function summarise(json) {
@@ -68,7 +70,7 @@ export default async function handler(req, res) {
   const pcc = String(process.env.SABRE_PCC || "").trim().toUpperCase();
   const epr = String(process.env.SABRE_EPR || "").trim();
   const pw = String(process.env.SABRE_PASSWORD || "");
-  const out = { ok: false, build: "SABRE1", settings: { SABRE_PCC: pcc ? "set (" + pcc.length + " characters)" : "MISSING", SABRE_EPR: epr ? "set (" + epr.length + " characters)" : "MISSING", SABRE_PASSWORD: pw ? "set (" + pw.length + " characters)" : "MISSING" } };
+  const out = { ok: false, build: "SABRE2", settings: { SABRE_PCC: pcc ? "set (" + pcc.length + " characters)" : "MISSING", SABRE_EPR: epr ? "set (" + epr.length + " characters)" : "MISSING", SABRE_PASSWORD: pw ? "set (" + pw.length + " characters)" : "MISSING" } };
   if (!pcc || !epr || !pw) { out.next = "Add the missing settings in Vercel, then Redeploy, then open this link again."; return res.status(200).json(out); }
 
   // 1 · sign in. Sabre's format: base64( base64("V1:EPR:PCC:AA") + ":" + base64(password) ).
@@ -90,12 +92,14 @@ export default async function handler(req, res) {
   const d1 = DAY.test(q.in || "") ? q.in : plus(60), d2 = DAY.test(q.out || "") ? q.out : plus(62);
   out.hotelQuestion = { near, checkIn: d1, checkOut: d2, guests: 2 };
   out.hotelTries = [];
-  const tries = [["/v5/get/hotelavail", "StayDateTimeRange"], ["/v5/get/hotelavail", "StayDateRange"], ["/v4.1.0/get/hotelavail", "StayDateTimeRange"], ["/v4.0.0/get/hotelavail", "StayDateTimeRange"], ["/v3.0.0/get/hotelavail", "StayDateRange"], ["/v2.1.0/get/hotelavail", "StayDateRange"]];
-  for (const [path, shape] of tries) {
-    const r = await post(host.url + path, { Authorization: "Bearer " + token, "Content-Type": "application/json", Accept: "application/json" }, hotelBody(pcc, near, d1, d2, shape), 25000);
+  const tries = [];
+  for (const path of ["/v5/get/hotelavail", "/v4.1.0/get/hotelavail", "/v4.0.0/get/hotelavail"]) for (const variant of ["all sources", "sabre only", "minimal"]) tries.push([path, variant]);
+  for (const [path, variant] of tries) {
+    const r = await post(host.url + path, { Authorization: "Bearer " + token, "Content-Type": "application/json", Accept: "application/json" }, hotelBody(near, d1, d2, variant), 25000);
     const sum = r.status === 200 ? summarise(r.json) : null;
-    out.hotelTries.push({ path, dates: shape, status: r.status, result: sum || clip(r.json || r.text, 700) });
-    if (sum && sum.hotels > 0) { out.hotelsWork = true; out.hotelPath = path; out.rawFirstHotel = clip(((r.json.GetHotelAvailRS.HotelAvailInfos || {}).HotelAvailInfo || [])[0], 2500); break; }
+    out.hotelTries.push({ path, asked: variant, status: r.status, result: sum || clip(r.json || r.text, 700) });
+    if (sum && sum.hotels > 0) { out.hotelsWork = true; out.hotelPath = path; out.hotelShape = variant; out.rawFirstHotel = clip(((r.json.GetHotelAvailRS.HotelAvailInfos || {}).HotelAvailInfo || [])[0], 3500); break; }
+    if (r.status === 200 && !sum) { out.rawAnswer = clip(r.json || r.text, 2500); break; }
   }
   out.next = out.hotelsWork ? "Sign-in works and hotels came back. Send Claude this whole page." : "Sign-in works. No hotel request answered with hotels yet. Send Claude this whole page; the errors above say why.";
   return res.status(200).json(out);
