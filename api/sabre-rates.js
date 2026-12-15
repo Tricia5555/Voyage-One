@@ -1,5 +1,12 @@
 // api/sabre-rates.js — one of OUR hotels, the client's dates: its rooms and rates, from Sabre.
 //
+// SABRE5 (15 Dec 2026), from the first live answer (Faena New York): (1) Sabre lists the nights
+// one by one only when the rate CHANGES during the stay; when it is the same every night the list
+// was empty, so it is now filled from the before-tax total and marked "same rate each night".
+// (2) The room is named from the hotel's own description ("High Line King Room"), not Sabre's
+// generic type ("King Bedroom"), and the hearing- and mobility-accessible versions of a room are
+// kept as their own entries, flagged accessible, so the site can list them apart.
+//
 // SABRE4 (15 Dec 2026). Tricia's Sabre line (hotels and cars, through Coastline) went live today.
 // The three test files proved, against her live account: the sign-in; that a hotel of ours is found
 // by its map position (Faena New York at 0.04 miles, The Gritti Palace at 0.05); and that
@@ -14,7 +21,7 @@
 //   &debug=1                  adds how the hotel was matched and the first room exactly as Sabre sent it
 //
 // Answers { ok:true, hotel, checkIn, checkOut, nights, currency:"USD", rooms:[ { room, bed, view,
-//   rates:[ { plan, detail, refundable, cancel, prepaid, breakfast, meal, total, beforeTax, taxes,
+//   accessible, rates:[ { plan, detail, refundable, cancel, prepaid, breakfast, meal, total, beforeTax, taxes,
 //   perNight, nightly:[{date, amount}], nightlyNote, hotelCurrency, hotelTotal, limited } ] } ],
 //   from:{ lowest, lowestRefundable } }   or   { ok:false, reason, detail }.
 //
@@ -115,7 +122,21 @@ function cancelText(cp) {
   if (d.OffsetUnitMultiplier != null && d.OffsetTimeUnit) { const n = Number(d.OffsetUnitMultiplier), u = String(d.OffsetTimeUnit).toLowerCase(); const when = /after/i.test(d.OffsetDropTime || "") ? "after booking" : "before arrival"; return "Cancel up to " + n + " " + (n === 1 ? u.replace(/s$/, "") : u.replace(/s?$/, "s")) + " " + when; }
   return said || null;
 }
-function shape(json, d1) {
+// The hotel's own name for the room sits somewhere in its description line, which differs by chain:
+// Accor leads with it ("CLASSIC KING ROOM, 400 SF…"), Marriott leads with the rate ("PREPAY
+// NON-REFUNDABLE…, VENETIAN, GUEST ROOM, 1 QUEEN"). So: the first comma-part that names a kind of
+// room and is not about the rate. Nothing found → Sabre's generic room type.
+const ROOMISH = /\b(room|suite|king|queen|twin|double|villa|studio|apartment|bedroom|loft|penthouse|residence|cottage|bungalow|cabana|pavilion|chalet|tent|casita)\b/i;
+const RATEISH = /\b(prepay|prepaid|refund|nonref|rate|change|changes|breakfast|member|advance|pay|deposit|cancel|saver|flexible|package|offer|stay)\b/i;
+const ACCESS = /\b(a\s?ccessible|accessib\w*|mobility|hearing|roll\W?i\s?n|ada)\b/i;
+function roomName(text, fallback) {
+  const parts = String(text || "").split(",").map((x) => x.trim()).filter(Boolean);
+  const hit = parts.find((p) => ROOMISH.test(p) && !RATEISH.test(p) && !/^\d/.test(p));
+  const raw = hit || fallback || "Room";
+  const clean = raw.replace(/\b(mobility|hearing|and|a\s?ccessible|accessible)\b/gi, " ").replace(/\s+/g, " ").trim();
+  return title(clean || raw);
+}
+function shape(json, d1, nightsN) {
   const d = json && json.GetHotelDetailsRS && json.GetHotelDetailsRS.HotelDetailsInfo; if (!d) return null;
   const rr = arr(d.HotelRateInfo && d.HotelRateInfo.Rooms && d.HotelRateInfo.Rooms.Room);
   const groups = new Map();
@@ -131,24 +152,29 @@ function shape(json, d1) {
       const useConv = conv !== nat && convNights.length > 0;   // Sabre's own dollar nights, when it sends them
       const f = differs && num(nat.AmountBeforeTax) ? num(conv.AmountBeforeTax) / num(nat.AmountBeforeTax) : 1;
       const src = useConv ? convNights : natNights;
-      const nightly = src.map((n) => ({ date: n.StartDate || null, amount: money((num(n.AmountBeforeTax) != null ? num(n.AmountBeforeTax) : num(n.AmountAfterTax)) * (useConv ? 1 : f)) })).filter((n) => n.amount != null);
+      let nightly = src.map((n) => ({ date: n.StartDate || null, amount: money((num(n.AmountBeforeTax) != null ? num(n.AmountBeforeTax) : num(n.AmountAfterTax)) * (useConv ? 1 : f)) })).filter((n) => n.amount != null);
+      let sameEachNight = false;
+      if (!nightly.length && before != null && nightsN > 0) { sameEachNight = true; const each = money(before / nightsN); nightly = Array.from({ length: nightsN }, (_, k) => ({ date: new Date(Date.parse(d1) + k * 86400000).toISOString().slice(0, 10), amount: each })); }
       const meals = p.MealsIncluded || {};
-      const roomName = title(r.RoomType || (r.RoomDescription && r.RoomDescription.Name) || "Room");
-      const key = (r.RoomID || "") + "|" + norm(roomName) + "|" + norm(bed) + "|" + norm(view);
-      if (!groups.has(key)) groups.set(key, { room: roomName, bed, view, rates: [] });
+      const accessible = ACCESS.test(text);
+      const name = roomName(text, r.RoomType || (r.RoomDescription && r.RoomDescription.Name));
+      const key = norm(name) + "|" + norm(bed) + "|" + (accessible ? "a" : "");
+      if (!groups.has(key)) groups.set(key, { room: name, sabreType: title(r.RoomType || ""), bed, view, accessible, rates: [] });
+      const g0 = groups.get(key); if (!g0.view && view) g0.view = view;
+      const dup = g0.rates.find((x) => x.plan === title(p.RatePlanName || "") && x.total === total); if (dup) continue;
       groups.get(key).rates.push({ plan: title(p.RatePlanName || (r.RoomDescription && r.RoomDescription.Name) || "Rate"), detail: text ? title(text) : null,
         refundable: cp && typeof cp.Refundable === "boolean" ? cp.Refundable : null, cancel: cancelText(cp), prepaid: typeof p.PrepaidIndicator === "boolean" ? p.PrepaidIndicator : null,
         breakfast: typeof meals.Breakfast === "boolean" ? meals.Breakfast : null, meal: meals.MealPlanDescription || null,
         total, beforeTax: before, taxes: money(conv.Taxes && conv.Taxes.Amount), perNight: money(conv.AverageNightlyRate),
-        nightly, nightlyNote: nightly.length ? "Each night before tax" + (differs && !useConv ? "; the hotel prices in " + nat.CurrencyCode + ", shown in dollars at Sabre's rate for this stay" : "") : null,
+        nightly, sameEachNight, nightlyNote: nightly.length ? (sameEachNight ? "Same rate each night, before tax" : "Each night before tax") + (differs && !useConv ? "; the hotel prices in " + nat.CurrencyCode + ", shown in dollars at Sabre's rate for this stay" : "") : null,
         hotelCurrency: differs ? nat.CurrencyCode : null, hotelTotal: differs ? money(nat.AmountAfterTax) : null, limited: String(p.LimitedAvailability) === "true" });
     }
   }
   const rooms = [...groups.values()].filter((g) => g.rates.length);
   for (const g of rooms) g.rates.sort((a, b) => (a.total || 1e12) - (b.total || 1e12));
-  rooms.sort((a, b) => (a.rates[0].total || 1e12) - (b.rates[0].total || 1e12));
-  const all = rooms.flatMap((g) => g.rates.map((x) => ({ room: g.room, plan: x.plan, total: x.total, perNight: x.perNight, refundable: x.refundable }))).sort((a, b) => (a.total || 1e12) - (b.total || 1e12));
-  return { info: d.HotelInfo || {}, rooms, from: { lowest: all[0] || null, lowestRefundable: all.find((x) => x.refundable === true) || null }, raw: rr[0] };
+  rooms.sort((a, b) => (a.accessible ? 1 : 0) - (b.accessible ? 1 : 0) || (a.rates[0].total || 1e12) - (b.rates[0].total || 1e12));
+  const all = rooms.filter((g) => !g.accessible).concat(rooms.every((g) => g.accessible) ? rooms : []).flatMap((g) => g.rates.map((x) => ({ room: g.room, plan: x.plan, total: x.total, perNight: x.perNight, refundable: x.refundable }))).sort((a, b) => (a.total || 1e12) - (b.total || 1e12));
+  return { info: d.HotelInfo || {}, rooms, from: { lowest: all[0] || null, lowestRefundable: all.find((x) => x.refundable === true) || null }, raw: rr[0], texts: rr.slice(0, 14).map((r) => arr(r.RoomDescription && r.RoomDescription.Text)) };
 }
 
 const CACHE = {};
@@ -174,13 +200,13 @@ export default async function handler(req, res) {
   const body = JSON.stringify({ GetHotelDetailsRQ: { SearchCriteria: { HotelRefs: { HotelRef: { HotelCode: String(f.code), CodeContext: f.context } }, RateInfoRef: rateRef(d1, d2, pax) } } });
   const r = await post("/v5/get/hoteldetails", auth(tk), body, 15000);
   if (r.status === 401) { TOKEN = null; return no("sign-in", "Sabre asked for a fresh sign-in; try again."); }
-  const s = r.status === 200 ? shape(r.json, d1) : null;
+  const s = r.status === 200 ? shape(r.json, d1, nights) : null;
   const app = r.json && r.json.GetHotelDetailsRS && r.json.GetHotelDetailsRS.ApplicationResults; const said = app && (app.Error || app.Warning) ? clip(app.Error || app.Warning, 400) : null;
   const hotel = { asked: name, sabreName: (s && s.info.HotelName) || f.sabreName, code: String(f.code), chain: (s && s.info.ChainName) || f.chain || null, miles: f.miles, matchedOn: code0 ? "code" : f.exact ? "name and position" : "position and most of the name" };
   if (!s) return no("sabre-error", "Sabre did not return this hotel's rooms (status " + r.status + ").", { hotel, said: clip(r.json || r.text, 500) });
   if (!s.rooms.length) return no("no-rates", "Sabre lists this hotel but returned no rate for these dates and guests. That can mean sold out, a minimum stay, or dates not yet on sale.", { hotel, said });
   const out = { ok: true, source: "sabre", hotel, checkIn: d1, checkOut: d2, nights, guests: pax, currency: "USD", from: s.from, rooms: s.rooms, asOf: new Date().toISOString() };
-  if (debug) { out.debug = { said, rawFirstRoom: clip(s.raw, 6000) }; }
+  if (debug) { out.debug = { said, descriptionLines: s.texts, rawFirstRoom: clip(s.raw, 5000) }; }
   else CACHE[ck] = { until: Date.now() + 5 * 60000, body: out };
   res.setHeader("Cache-Control", "no-store");
   return res.status(200).json(out);
