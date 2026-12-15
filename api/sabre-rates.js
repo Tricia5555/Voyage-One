@@ -1,5 +1,18 @@
 // api/sabre-rates.js — one of OUR hotels, the client's dates: its rooms and rates, from Sabre.
 //
+// SABRE12 (15 Dec 2026, Tricia): "If it is not covered by Sabre FOR SURE ... we will end up deleting.
+// We need to make sure." A hotel is now called absent only after three looks: half a mile, three
+// miles, and fifteen miles (for a map position that is well off). In the wide look only a full
+// name match, or the single hotel whose whole name sits inside ours, is accepted.
+//
+// SABRE11 (15 Dec 2026), from the first coverage run (85 of 100 found): two faults in the FINDING.
+// (1) In a dense city the search returned the 20 dearest hotels within a mile, not the 20 nearest,
+// so The Pierre and The Ritz-Carlton Budapest were never in the list. The search now asks Sabre
+// for the NEAREST hotels first (version 5, sorted by distance; the old way remains the fallback).
+// (2) A rural hotel whose map position is a little off, listed in Sabre under a shorter name
+// ("El Colibri" for "El Colibrí Estancia de Charme", 0.82 miles away), is now accepted when it is
+// the only hotel within three miles whose whole name is contained in ours.
+//
 // SABRE6 (15 Dec 2026), from the live Gritti Palace answer (a Marriott hotel, priced in euros):
 // (1) Sabre groups consecutive nights at the same rate into ONE line (10 to 12 May = two nights),
 // so four nights showed as three; each line is now spread over the nights it covers. (2) Marriott
@@ -101,21 +114,29 @@ function pick(ourName, list) {
   let pool = ok;
   if (!pool.length) pool = scored.filter((x) => x.need > 1 && x.hit >= x.need - 1 && x.miles != null && x.miles <= 0.15);
   if (!pool.length) pool = scored.filter((x) => x.hit >= 1 && x.hit >= x.need / 2 && x.miles != null && x.miles <= 0.08);
+  // Sabre's whole name sits inside ours, and it is the only such hotel in the list (rural, position a little off).
+  if (!pool.length) { const sub = scored.filter((x) => { const t = keyWords(x.i.HotelName); return t.length > 0 && t.some((w) => w.length >= 5) && t.every((w) => all.has(w)); }); if (sub.length === 1) pool = sub; }
   pool.sort((a, b) => b.shared - a.shared || (a.miles == null ? 9 : a.miles) - (b.miles == null ? 9 : b.miles));
   return { best: pool[0] || null, exact: !!ok.length, seen: scored };
+}
+// Ask Sabre for hotels around a point: nearest first (v5), and if that is refused, the proven v4.1 way.
+async function around(tk, lat, lng, radius, size, d1, d2) {
+  const base = { OffSet: 1, PageSize: size, RateDetailsInd: false, GeoSearch: { GeoRef: { Radius: radius, UOM: "MI", GeoCode: { Latitude: lat, Longitude: lng } } }, RateInfoRef: Object.assign(rateRef(d1, d2, 2), { BestOnly: "1", PrepaidQualifier: "IncludePrepaid" }) };
+  const listOf = (r) => { const rs = r.json && r.json.GetHotelAvailRS; return (rs && rs.HotelAvailInfos && rs.HotelAvailInfos.HotelAvailInfo) || []; };
+  let r = await post("/v5/get/hotelavail", auth(tk), JSON.stringify({ GetHotelAvailRQ: { SearchCriteria: Object.assign({ SortBy: "DistanceFrom", SortOrder: "ASC" }, base) } }));
+  let list = r.status === 200 ? listOf(r) : [];
+  if (!list.length && r.status !== 401 && r.status !== 429) { r = await post("/v4.1.0/get/hotelavail", auth(tk), JSON.stringify({ GetHotelAvailRQ: { SearchCriteria: Object.assign({ SortBy: "TotalRate" }, base) } })); list = r.status === 200 ? listOf(r) : []; }
+  return { status: r.status, list, said: r.status === 200 ? null : clip(r.json || r.text, 300) };
 }
 const FOUND = {};
 async function find(tk, name, lat, lng, d1, d2) {
   const k = norm(name) + "|" + lat.toFixed(3) + "|" + lng.toFixed(3);
   if (FOUND[k]) return FOUND[k];
   let last = null;
-  for (const [radius, size] of [[1, 20], [3, 60]]) {
-    const sc = { OffSet: 1, SortBy: "TotalRate", PageSize: size, RateDetailsInd: false, GeoSearch: { GeoRef: { Radius: radius, UOM: "MI", GeoCode: { Latitude: lat, Longitude: lng } } },
-      RateInfoRef: Object.assign(rateRef(d1, d2, 2), { BestOnly: "1", PrepaidQualifier: "IncludePrepaid" }) };
-    const r = await post("/v4.1.0/get/hotelavail", auth(tk), JSON.stringify({ GetHotelAvailRQ: { SearchCriteria: sc } }));
-    const rs = r.json && r.json.GetHotelAvailRS; const list = (rs && rs.HotelAvailInfos && rs.HotelAvailInfos.HotelAvailInfo) || [];
-    if (r.status !== 200) { last = { error: r.status, said: clip(r.json || r.text, 300) }; continue; }
-    const p = pick(name, list);
+  for (const [radius, size] of [[0.5, 40], [3, 60], [15, 200]]) {   // SABRE12: a third, wide look (15 miles) before a hotel is called absent
+    const r = await around(tk, lat, lng, radius, size, d1, d2);
+    if (r.status !== 200) { last = { error: r.status, said: r.said }; continue; }
+    const p = pick(name, r.list);
     last = { radius, seen: p.seen.map((x) => x.i.HotelName + (x.miles != null ? " (" + x.miles + " mi)" : "")).slice(0, 25) };
     if (p.best) { const i = p.best.i; const rec = { code: i.HotelCode, context: i.CodeContext || "GLOBAL", sabreName: i.HotelName, chain: i.ChainName || null, miles: p.best.miles, exact: p.exact, radius }; FOUND[k] = rec; return rec; }
   }
