@@ -15,7 +15,7 @@ textarea{width:100%;height:150px;font:12px/1.4 ui-monospace,monospace;margin-top
 <h1>Which of our hotels are in Sabre?</h1>
 <p>This asks Sabre about our hotels one at a time: first the hotel's map position (the same lookup that finds its photograph), then whether Sabre carries a hotel of that name there. It reads only. Nothing is booked and no rates are fetched.</p>
 <p class="small">Built 15 Dec 2026 from the 1,379 hotels on Voyage One. Keep this page open while it runs. Results are kept on this iPad, so you can stop and carry on later.</p>
-<div><button id="b100">Check a sample of 100</button><button id="ball" class="alt">Check all 1,379</button><button id="bstop" class="alt" disabled>Stop</button><button id="bclear" class="alt">Clear results</button></div>
+<div><button id="b100">Check a sample of 100</button><button id="ball" class="alt">Check all 1,379</button><button id="bredo" class="alt">Check the not-found ones again</button><button id="bstop" class="alt" disabled>Stop</button><button id="bclear" class="alt">Clear results</button></div>
 <div class="bar"><i id="prog"></i></div><div id="status" class="small">Not started.</div>
 <div class="tally"><div class="t"><b id="nDone">0</b>checked</div><div class="t"><b id="nYes" class="yes">0</b>in Sabre</div><div class="t"><b id="nNo" class="no">0</b>not found</div><div class="t"><b id="nQ" class="q">0</b>could not check</div><div class="t"><b id="pct">–</b>of those checked</div></div>
 <div id="brands" class="small"></div>
@@ -53,21 +53,21 @@ async function one(h) {
   for (let k = 0; k < 2; k++) {
     const f = await getJSON("/api/sabre-find?hotel=" + encodeURIComponent(h[0]) + "&lat=" + m.lat.toFixed(5) + "&lng=" + m.lng.toFixed(5));
     if (f && f.ok) return { s: "yes", t: f.sabreName + (f.chain ? " · " + f.chain : "") + (f.miles != null ? " · " + f.miles + " mi" : "") + (f.matchedOn === "name and position" ? "" : " · close name match") };
-    if (f && f.reason === "not-in-sabre") return { s: "no", t: f.near && f.near.length ? "Nearest in Sabre: " + f.near.slice(0, 3).join("; ") : "Nothing in Sabre within 3 miles" };
+    if (f && f.reason === "not-in-sabre") return { s: "no", t: f.near && f.near.length ? "Nearest in Sabre: " + f.near.slice(0, 3).join("; ") : "Nothing in Sabre within 15 miles" };
     await new Promise((r) => setTimeout(r, 2500));
   }
   return { s: "q", t: "Sabre did not answer" };
 }
-async function run(list) {
-  if (running) return; running = true; stop = false; queue = list.filter((h) => !R[id(h)] || R[id(h)].s === "q");
-  $("b100").disabled = $("ball").disabled = true; $("bstop").disabled = false; const total = queue.length; let n = 0;
+async function run(list, redo) {
+  if (running) return; running = true; stop = false; queue = list.filter((h) => !R[id(h)] || R[id(h)].s === "q" || (redo && R[id(h)].s === "no"));
+  $("b100").disabled = $("ball").disabled = $("bredo").disabled = true; $("bstop").disabled = false; const total = queue.length; let n = 0;
   const worker = async () => { while (queue.length && !stop) { const h = queue.shift(); $("status").textContent = "Checking " + h[0] + " (" + (n + 1) + " of " + total + ")"; R[id(h)] = await one(h); n++; save(); $("prog").style.width = Math.round(100 * n / Math.max(1, total)) + "%"; if (n % 3 === 0 || !queue.length) draw(); } };
   await Promise.all([worker(), worker()]);
-  running = false; $("b100").disabled = $("ball").disabled = false; $("bstop").disabled = true; draw();
+  running = false; $("b100").disabled = $("ball").disabled = $("bredo").disabled = false; $("bstop").disabled = true; draw();
   $("status").textContent = stop ? "Stopped. Tap a Check button to carry on where it left off." : "Finished. Tap Copy and paste the results to Claude.";
 }
 const sample = () => { const step = HOTELS.length / 100; const s = []; for (let k = 0; k < 100; k++) s.push(HOTELS[Math.floor(k * step)]); return s; };
-$("b100").onclick = () => run(sample()); $("ball").onclick = () => run(HOTELS.slice()); $("bstop").onclick = () => { stop = true; $("status").textContent = "Stopping after the hotels in hand."; };
+$("b100").onclick = () => run(sample()); $("bredo").onclick = () => run(HOTELS.filter((h) => R[id(h)] && R[id(h)].s === "no"), true); $("ball").onclick = () => run(HOTELS.slice()); $("bstop").onclick = () => { stop = true; $("status").textContent = "Stopping after the hotels in hand."; };
 $("bclear").onclick = () => { if (running) return; R = {}; save(); draw(); $("status").textContent = "Cleared."; $("prog").style.width = "0"; };
 $("onlyNo").onchange = draw;
 $("bcopy").onclick = async () => { const done = HOTELS.filter((h) => R[id(h)]); const line = (h) => (R[id(h)].s === "yes" ? "YES" : R[id(h)].s === "no" ? "NO " : "?? ") + " | " + h[0] + " | " + bare(h[1]) + " | " + (R[id(h)].t || "");
