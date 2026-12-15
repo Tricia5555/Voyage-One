@@ -1,5 +1,18 @@
 // api/sabre-find.js — "is this hotel of ours in Sabre?" One hotel, one answer. Reads only.
 //
+// SABRE13 (15 Dec 2026), from the full run of all 1,379 hotels (1,183 found, 192 not). Reading
+// the 192 showed many are in Sabre and were missed by the matching, not absent:
+//   - an apostrophe split a word ("Claridge's" against Sabre's "Claridges", "Brown's", "Itz'ana",
+//     "Gorilla's Nest", "Za'abeel"); letters such as the Turkish dotless i were not folded;
+//   - Sabre writes One&Only as one word, "Oneandonly";
+//   - Sabre lists a shorter or reordered name at the very same spot ("Hotel De Rome", "Eau Resort
+//     And Spa", "El Cielo Hotel", "Hotel Casa Real");
+//   - a few are listed under a different but unmistakable name (the alias table below);
+//   - in a dense city the list of 40 could still leave the hotel out, so the search now starts
+//     with a tenth of a mile, where only a handful of hotels can be.
+// A hotel that has CHANGED BRAND (The Ritz-Carlton Budapest is now Al Habtoor Palace) is NOT matched
+// here: that is a change to our own list, for Tricia to decide.
+//
 // SABRE12 (15 Dec 2026, Tricia): "If it is not covered by Sabre FOR SURE ... we will end up deleting.
 // We need to make sure." A hotel is now called absent only after three looks: half a mile, three
 // miles, and fifteen miles (for a map position that is well off). In the wide look only a full
@@ -28,7 +41,27 @@ const HOST = "https://api.platform.sabre.com";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const b64 = (s) => Buffer.from(String(s), "utf8").toString("base64");
 const clip = (v, n) => { const s = typeof v === "string" ? v : JSON.stringify(v); return s && s.length > n ? s.slice(0, n) + " …" : s; };
-const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+// An apostrophe is read both ways: as a space ("L'Europe" = Sabre's "L Europe"), then, if nothing matched, as nothing ("Claridge's" = "Claridges").
+let APOS = " ";
+const FOLD = { "\u0131": "i", "\u00df": "ss", "\u00f8": "o", "\u00e6": "ae", "\u0111": "d", "\u0142": "l", "\u0153": "oe" };
+const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u0131\u00df\u00f8\u00e6\u0111\u0142\u0153]/g, (c) => FOLD[c] || c)
+  .replace(/['\u2019\u2018\u02bc`]/g, APOS).replace(/\bone\s*(?:&|and)\s*only\b/g, "oneandonly").replace(/\bbvlgari\b/g, "bulgari").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+// Same hotel, different name in Sabre. Each was read off the coverage run: Sabre's listing at or
+// beside our map point, and no doubt it is the same house. Ours -> words Sabre's name must contain.
+const ALIAS = {
+  "grand hotel des bains kempinski": "kempinski hotel saint moritz",
+  "rusacks st andrews": "marine and lawn rusacks",
+  "iniala harbour house and residences": "iniala valletta",
+  "iniala harbour house": "iniala valletta",
+  "sofitel baru calablanca beach resort": "sofitel baru cartagena",
+  "andaz peninsula papagayo resort": "andaz papagayo",
+  "andaz costa rica resort at peninsula papagayo": "andaz papagayo",
+  "four seasons los cabos at costa palmas": "four seasons resort east cape",
+  "four seasons resort los cabos at costa palmas": "four seasons resort east cape",
+  "explora torres del paine conservation reserve": "explora reserva de conservacion",
+  "explora patagonia": "explora torres del paine",
+  "our habitas alula": "habitas alula",
+};
 const num = (v) => { const n = parseFloat(v); return isFinite(n) ? n : null; };
 const money = (v) => { const n = num(v); return n == null ? null : Math.round(n * 100) / 100; };
 const arr = (v) => (Array.isArray(v) ? v : v == null ? [] : [v]);
@@ -62,19 +95,56 @@ const rateRef = (d1, d2, pax) => ({ RateSource: "100", CurrencyCode: "USD", Conv
 const STOP = new Set("the a an and of at by in on de la le les du des di del della el il al hotel hotels resort resorts spa luxury collection autograph curio".split(" "));
 const words = (s) => norm(s).split(" ").filter(Boolean);
 const keyWords = (s) => { const w = words(s); const k = w.filter((x) => !STOP.has(x) && x.length > 1); return k.length ? k : w.filter((x) => x.length > 2); };
-function pick(ourName, list) {
+function pick(ourName, list, city) { APOS = " "; let p = pick1(ourName, list, city); if (!p.best) { APOS = ""; const q = pick1(ourName, list, city); APOS = " "; if (q.best) p = q; } return p; }
+// SABRE13. Words that say what kind of house it is, not which one. They never decide a match, either way.
+const LOOSE = new Set("estate lodge lodges ecolodge house palace grand villa villas suites suite residences residence retreat camp inn club beach golf boutique wellness private island manor castle chateau chateaux palazzo castello mansion mansions reserve relais member collection desert".split(" "));
+function oneOff(a, b) { if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+  return d + (a.length - i) + (b.length - j) <= 1; }
+// The same word: equal, a plural, one letter out ("Urubamba" / "Urumbamba"), or cut short at the end of a long Sabre name ("Gran Mel").
+const same = (a, b, cut) => a === b || oneOff(a, b) || (a.length >= 4 && b.length >= 4 && Math.abs(a.length - b.length) === 1 && (a.startsWith(b) || b.startsWith(a))) || (!!cut && b === cut && b.length >= 3 && a.startsWith(b));
+function pick1(ourName, list, city) {
   const mine = keyWords(ourName), all = new Set(words(ourName));
-  const scored = list.map((h) => { const i = h.HotelInfo || {}; const theirs = new Set(words(i.HotelName));
+  const alias = ALIAS[norm(ourName)];
+  if (alias) { const hit = list.map((h) => h.HotelInfo || {}).filter((i) => norm(i.HotelName).includes(alias)).map((i) => ({ i, miles: num(i.Distance) })).sort((x, y) => (x.miles == null ? 99 : x.miles) - (y.miles == null ? 99 : y.miles));
+    if (hit.length) return { best: hit[0], exact: false, alias: true, seen: hit }; }
+  // Place words: the city we were given, and any word that sits in four or more of the names Sabre returned
+  // ("Paris", "Santorini"). Sharing only a place word is not a match: Bulgari Hotel Paris is not Four Seasons Hotel Paris.
+  const place = new Set(words(city)); const df = {};
+  for (const h of list) for (const w of new Set(words((h.HotelInfo || {}).HotelName))) df[w] = (df[w] || 0) + 1;
+  if (list.length >= 8) for (const w in df) if (df[w] >= 4 && !STOP.has(w)) place.add(w);
+  const tellIn = (pl) => (w) => w.length >= 3 && !STOP.has(w) && !LOOSE.has(w) && !pl.has(w); const tell = tellIn(place);
+  const txt = (v) => (v == null ? "" : typeof v === "object" ? String(v.value || v.content || "") : String(v));
+  // A name Sabre has prefixed "Zz" is a listing it has closed ("Zz-term-..."): never a match.
+  list = list.filter((h) => !/^zz\b/i.test(String((h.HotelInfo || {}).HotelName || "").trim()));
+  const scored = list.map((h) => { const i = h.HotelInfo || {}; const tw = words(i.HotelName); const theirs = new Set(tw);
+    const cut = String(i.HotelName || "").length >= 28 ? tw[tw.length - 1] : null;
+    // Sabre's own city and country for this hotel are place words too ("Taormina", "Grenada"), where it sends them.
+    const ad = ((i.LocationInfo || {}).Address) || {}; const pl = new Set([...place, ...words(txt(ad.CityName)), ...words(txt(ad.CountryName))]); const tell = tellIn(pl);
     const hit = mine.filter((w) => theirs.has(w)).length; const shared = [...all].filter((w) => theirs.has(w)).length;
-    return { i, hit, shared, need: mine.length, miles: num(i.Distance) }; });
+    const loose = mine.filter((w) => tw.some((t) => same(w, t, cut)));
+    // Each side has a telling word the other lacks ("Saint" against "Mystique"): two different hotels.
+    const leftOurs = mine.filter((w) => tell(w) && !tw.some((t) => same(w, t, cut))), leftTheirs = tw.filter((t) => tell(t) && ![...all].some((w) => same(w, t, cut)));
+    return { i, hit, shared, need: mine.length, miles: num(i.Distance), soft: loose.length, real: loose.some((w) => !pl.has(w) && !STOP.has(w)), clash: leftOurs.length > 0 && leftTheirs.length > 0, tk: keyWords(i.HotelName), tAll: tw }; });
   const ok = scored.filter((x) => x.hit === x.need && x.need > 0);
   // Not every word: Sabre often drops the city or reorders the brand ("Belmond Hotel Cipriani").
   // Then all but one of our words within 0.15 miles, or at least half of them within 0.08 miles.
   let pool = ok;
-  if (!pool.length) pool = scored.filter((x) => x.need > 1 && x.hit >= x.need - 1 && x.miles != null && x.miles <= 0.15);
-  if (!pool.length) pool = scored.filter((x) => x.hit >= 1 && x.hit >= x.need / 2 && x.miles != null && x.miles <= 0.08);
+  const weak = scored.filter((x) => x.miles != null && !x.clash && x.real);
+  if (!pool.length) pool = weak.filter((x) => x.need > 1 && x.soft >= x.need - 1 && x.miles <= 0.15);
+  if (!pool.length) pool = weak.filter((x) => x.soft >= 1 && x.soft >= x.need / 2 && x.miles <= 0.08);
+  // At the very same spot (a tenth of a mile): Sabre's telling words all sit inside our name,
+  // or one name run together sits inside the other ("El Cielo Hotel" in "Elcielo Hotel & Restaurant").
+  if (!pool.length) { const mineSq = mine.join(""), allSq = words(ourName).join("");
+    pool = scored.filter((x) => { if (x.miles == null || x.miles > 0.1 || !x.tk.some((w) => !STOP.has(w))) return false; const tSq = x.tk.join(""), tAll = x.tAll.join("");
+      return (x.tk.some((w) => tell(w)) && x.tk.every((w) => all.has(w))) || (tSq.length >= 5 && allSq.includes(tSq)) || (mineSq.length >= 5 && tAll.includes(mineSq)); });
+    if (pool.length > 1) { const d0 = Math.min(...pool.map((x) => x.miles)); pool = pool.filter((x) => x.miles === d0); if (pool.length > 1) pool = []; } }
   // Sabre's whole name sits inside ours, and it is the only such hotel in the list (rural, position a little off).
-  if (!pool.length) { const sub = scored.filter((x) => { const t = keyWords(x.i.HotelName); return t.length > 0 && t.some((w) => w.length >= 5) && t.every((w) => all.has(w)); }); if (sub.length === 1) pool = sub; }
+  // Never on shared filler alone ("Hotel Hotel"), never beyond ten miles, and beyond half a mile it must carry
+  // the first telling word of our name ("Rio Perdido", not "The H Dubai" for a Four Seasons).
+  if (!pool.length) { const first = mine.find(tell) || mine[0];
+    const sub = scored.filter((x) => x.tk.length > 0 && x.tk.some((w) => w.length >= 5 && !STOP.has(w)) && x.tk.every((w) => all.has(w)) && (x.miles == null || x.miles <= 10) && (x.miles != null && x.miles <= 0.5 ? true : x.tk.includes(first)));
+    if (sub.length === 1) pool = sub; }
   pool.sort((a, b) => b.shared - a.shared || (a.miles == null ? 9 : a.miles) - (b.miles == null ? 9 : b.miles));
   return { best: pool[0] || null, exact: !!ok.length, seen: scored };
 }
@@ -96,12 +166,12 @@ export default async function handler(req, res) {
   const tk = await token(); if (!tk) return res.status(200).json({ ok: false, reason: "sign-in" });
   const plus = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10); const d1 = plus(60), d2 = plus(61);
   let near = [], err = null;
-  for (const [radius, size] of [[0.5, 40], [3, 60], [15, 200]]) {   // SABRE12: a third, wide look (15 miles) before a hotel is called absent
+  for (const [radius, size] of [[0.1, 40], [0.5, 40], [3, 60], [15, 200]]) {   // SABRE12: a third, wide look (15 miles) before a hotel is called absent
     const r = await around(tk, lat, lng, radius, size, d1, d2);
     if (r.status === 401) { TOKEN = null; return res.status(200).json({ ok: false, reason: "sign-in" }); }
     if (r.status === 429) return res.status(200).json({ ok: false, reason: "busy" });
     if (r.status !== 200) { err = "status " + r.status; continue; }
-    const p = pick(name, r.list); near = p.seen.slice().sort((a, b) => (a.miles == null ? 9 : a.miles) - (b.miles == null ? 9 : b.miles)).slice(0, 6).map((x) => x.i.HotelName + (x.miles != null ? " (" + x.miles + " mi)" : ""));
+    const p = pick(name, r.list, String(q.city || "").slice(0, 80)); near = p.seen.slice().sort((a, b) => (a.miles == null ? 9 : a.miles) - (b.miles == null ? 9 : b.miles)).slice(0, 6).map((x) => x.i.HotelName + (x.miles != null ? " (" + x.miles + " mi)" : ""));
     if (p.best) { const i = p.best.i; return res.status(200).json({ ok: true, sabreName: i.HotelName, chain: i.ChainName || null, miles: p.best.miles, matchedOn: p.exact ? "name and position" : "position and most of the name" }); }
   }
   return res.status(200).json({ ok: false, reason: err && !near.length ? "sabre-error: " + err : "not-in-sabre", near });
