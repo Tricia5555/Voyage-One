@@ -1,5 +1,12 @@
 // api/sabre-rates.js — one of OUR hotels, the client's dates: its rooms and rates, from Sabre.
 //
+// SABRE14 (15 Dec 2026), from the re-check (1,192 found, 179 not, 8 unanswered):
+//   - "The Ritz-Carlton Budapest" matched "W Budapest": the whole-name-inside-ours rule accepted a name made
+//     only of a place word. It now needs a telling word, like every other loose rule.
+//   - "Four Seasons At Difc" is our "Four Seasons Hotel Dubai International Financial Centre": initials now count.
+//   - the extra tenth-of-a-mile search is gone. It found nothing the half-mile search did not (The Pierre is
+//     listed 0.31 mi from its map point) and it added two Sabre calls to every lookup.
+//
 // SABRE13 (15 Dec 2026), from the full run of all 1,379 hotels (1,183 found, 192 not). Reading
 // the 192 showed many are in Sabre and were missed by the matching, not absent:
 //   - an apostrophe split a word ("Claridge's" against Sabre's "Claridges", "Brown's", "Itz'ana",
@@ -99,6 +106,7 @@ const ALIAS = {
   "explora torres del paine conservation reserve": "explora reserva de conservacion",
   "explora patagonia": "explora torres del paine",
   "our habitas alula": "habitas alula",
+  "the cloister at sea island": "sea island resort",
 };
 const num = (v) => { const n = parseFloat(v); return isFinite(n) ? n : null; };
 const money = (v) => { const n = num(v); return n == null ? null : Math.round(n * 100) / 100; };
@@ -138,7 +146,7 @@ const words = (s) => norm(s).split(" ").filter(Boolean);
 const keyWords = (s) => { const w = words(s); const k = w.filter((x) => !STOP.has(x) && x.length > 1); return k.length ? k : w.filter((x) => x.length > 2); };
 function pick(ourName, list, city) { APOS = " "; let p = pick1(ourName, list, city); if (!p.best) { APOS = ""; const q = pick1(ourName, list, city); APOS = " "; if (q.best) p = q; } return p; }
 // SABRE13. Words that say what kind of house it is, not which one. They never decide a match, either way.
-const LOOSE = new Set("estate lodge lodges ecolodge house palace grand villa villas suites suite residences residence retreat camp inn club beach golf boutique wellness private island manor castle chateau chateaux palazzo castello mansion mansions reserve relais member collection desert".split(" "));
+const LOOSE = new Set("estate lodge lodges ecolodge house palace grand villa villas suites suite residences residence retreat camp inn club beach golf boutique wellness private island manor castle chateau chateaux palazzo castello mansion mansions relais member collection desert".split(" "));
 function oneOff(a, b) { if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1) return false;
   let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
   return d + (a.length - i) + (b.length - j) <= 1; }
@@ -158,15 +166,17 @@ function pick1(ourName, list, city) {
   const txt = (v) => (v == null ? "" : typeof v === "object" ? String(v.value || v.content || "") : String(v));
   // A name Sabre has prefixed "Zz" is a listing it has closed ("Zz-term-..."): never a match.
   list = list.filter((h) => !/^zz\b/i.test(String((h.HotelInfo || {}).HotelName || "").trim()));
-  const scored = list.map((h) => { const i = h.HotelInfo || {}; const tw = words(i.HotelName); const theirs = new Set(tw);
+  // Initials of three or more of our words in a row ("Dubai International Financial Centre" = "DIFC").
+  const ow = words(ourName), acr = {}; for (let a = 0; a < ow.length; a++) for (let b = a + 3; b <= Math.min(ow.length, a + 6); b++) { const k = ow.slice(a, b).map((w) => w[0]).join(""); (acr[k] = acr[k] || new Set()); ow.slice(a, b).forEach((w) => acr[k].add(w)); }
+  const scored = list.map((h) => { const i = h.HotelInfo || {}; const tw = words(i.HotelName); const short = new Set(); tw.forEach((t) => { if (acr[t] && !all.has(t)) acr[t].forEach((w) => short.add(w)); }); const theirs = new Set(tw);
     const cut = String(i.HotelName || "").length >= 28 ? tw[tw.length - 1] : null;
     // Sabre's own city and country for this hotel are place words too ("Taormina", "Grenada"), where it sends them.
     const ad = ((i.LocationInfo || {}).Address) || {}; const pl = new Set([...place, ...words(txt(ad.CityName)), ...words(txt(ad.CountryName))]); const tell = tellIn(pl);
     const hit = mine.filter((w) => theirs.has(w)).length; const shared = [...all].filter((w) => theirs.has(w)).length;
-    const loose = mine.filter((w) => tw.some((t) => same(w, t, cut)));
+    const loose = mine.filter((w) => short.has(w) || tw.some((t) => same(w, t, cut)));
     // Each side has a telling word the other lacks ("Saint" against "Mystique"): two different hotels.
-    const leftOurs = mine.filter((w) => tell(w) && !tw.some((t) => same(w, t, cut))), leftTheirs = tw.filter((t) => tell(t) && ![...all].some((w) => same(w, t, cut)));
-    return { i, hit, shared, need: mine.length, miles: num(i.Distance), soft: loose.length, real: loose.some((w) => !pl.has(w) && !STOP.has(w)), clash: leftOurs.length > 0 && leftTheirs.length > 0, tk: keyWords(i.HotelName), tAll: tw }; });
+    const leftOurs = mine.filter((w) => tell(w) && !short.has(w) && !tw.some((t) => same(w, t, cut))), leftTheirs = tw.filter((t) => tell(t) && !(acr[t] && !all.has(t)) && ![...all].some((w) => same(w, t, cut)));
+    return { i, hit, shared, need: mine.length, miles: num(i.Distance), soft: loose.length, real: loose.some((w) => !pl.has(w) && !STOP.has(w)), clash: leftOurs.length > 0 && leftTheirs.length > 0, tk: keyWords(i.HotelName), tAll: tw, tells: keyWords(i.HotelName).some(tell) }; });
   const ok = scored.filter((x) => x.hit === x.need && x.need > 0);
   // Not every word: Sabre often drops the city or reorders the brand ("Belmond Hotel Cipriani").
   // Then all but one of our words within 0.15 miles, or at least half of them within 0.08 miles.
@@ -184,7 +194,7 @@ function pick1(ourName, list, city) {
   // Never on shared filler alone ("Hotel Hotel"), never beyond ten miles, and beyond half a mile it must carry
   // the first telling word of our name ("Rio Perdido", not "The H Dubai" for a Four Seasons).
   if (!pool.length) { const first = mine.find(tell) || mine[0];
-    const sub = scored.filter((x) => x.tk.length > 0 && x.tk.some((w) => w.length >= 5 && !STOP.has(w)) && x.tk.every((w) => all.has(w)) && (x.miles == null || x.miles <= 10) && (x.miles != null && x.miles <= 0.5 ? true : x.tk.includes(first)));
+    const sub = scored.filter((x) => x.tk.length > 0 && x.tells && x.tk.some((w) => w.length >= 5 && !STOP.has(w)) && x.tk.every((w) => all.has(w)) && (x.miles == null || x.miles <= 10) && (x.miles != null && x.miles <= 0.5 ? true : x.tk.includes(first)));
     if (sub.length === 1) pool = sub; }
   pool.sort((a, b) => b.shared - a.shared || (a.miles == null ? 9 : a.miles) - (b.miles == null ? 9 : b.miles));
   return { best: pool[0] || null, exact: !!ok.length, seen: scored };
@@ -204,7 +214,7 @@ async function find(tk, name, lat, lng, d1, d2, city) {
   const k = norm(name) + "|" + lat.toFixed(3) + "|" + lng.toFixed(3);
   if (FOUND[k]) return FOUND[k];
   let last = null;
-  for (const [radius, size] of [[0.1, 40], [0.5, 40], [3, 60], [15, 200]]) {   // SABRE12: a third, wide look (15 miles) before a hotel is called absent
+  for (const [radius, size] of [[0.5, 40], [3, 60], [15, 200]]) {   // SABRE12: a third, wide look (15 miles) before a hotel is called absent
     const r = await around(tk, lat, lng, radius, size, d1, d2);
     if (r.status !== 200) { last = { error: r.status, said: r.said }; continue; }
     const p = pick(name, r.list, city);
