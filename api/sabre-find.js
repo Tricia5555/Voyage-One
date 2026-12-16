@@ -177,6 +177,7 @@ async function around(tk, lat, lng, radius, size, d1, d2) {
   return { status: r.status, list, said: r.status === 200 ? null : clip(r.json || r.text, 300) };
 }
 
+// SABRE17 (16 Dec 2026): the name search no longer uses the city as its word.
 // SABRE15. Last look, by NAME, for when our map point is wrong (the re-check found Pikaia Lodge 52 miles
 // from ours, Amanoi 19, COMO Laucala Island 86). Sabre is asked for hotels within 100 miles whose name
 // carries our most telling word. It counts as found only when the names agree BOTH ways: every telling word
@@ -186,7 +187,7 @@ async function byNameLook(tk, name, lat, lng, d1, d2, city) {
   const out = { word: null, status: null, names: [], best: null };
   try {
     for (const ap of [" ", ""]) {
-      APOS = ap; const mine = keyWords(name), all = new Set(words(name)); const word = mine.filter((w) => w.length >= 4 && !LOOSE.has(w)).sort((a, b) => b.length - a.length)[0]; const alias = ALIAS[norm(name)]; APOS = " ";
+      APOS = ap; const mine = keyWords(name), all = new Set(words(name)); const cw = new Set(words(city)); const word = mine.filter((w) => w.length >= 4 && !LOOSE.has(w) && !cw.has(w)).sort((a, b) => b.length - a.length)[0]; /* SABRE17: never the city itself ("Beijing" brought back every Beijing hotel for Aman Summer Palace) */ const alias = ALIAS[norm(name)]; APOS = " ";
       if (!word || word === out.word) continue; out.word = word;
       const body = { GetHotelAvailRQ: { SearchCriteria: { OffSet: 1, PageSize: 40, SortBy: "DistanceFrom", SortOrder: "ASC", RateDetailsInd: false, GeoSearch: { GeoRef: { Radius: 100, UOM: "MI", GeoCode: { Latitude: lat, Longitude: lng } } }, HotelPref: { HotelName: word }, RateInfoRef: Object.assign(rateRef(d1, d2, 2), { BestOnly: "1", PrepaidQualifier: "IncludePrepaid" }) } } };
       const r = await post("/v5/get/hotelavail", auth(tk), JSON.stringify(body), 12000); out.status = r.status;
