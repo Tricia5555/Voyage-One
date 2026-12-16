@@ -108,6 +108,11 @@ const ALIAS = {
   "our habitas alula": "habitas alula",
   "the cloister at sea island": "sea island resort",
   "pacuare lodge": "pacuare lodge by boena",
+  // 16 Dec 2026 (Tricia): where Sabre sells a resort as ONE listing, defer to Sabre's way.
+  "encore tower suites": "wynn las vegas and encore",
+  "wynn tower suites": "wynn las vegas and encore",
+  "the lodge at sea island": "sea island resort",
+  "londolozi private granite suites": "londolozi game reserve",
   "six senses southern dunes": "six senses southern dunes",
   "100 princes street": "100 princes st",
 };
