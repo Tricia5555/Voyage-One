@@ -69,6 +69,9 @@ const ALIAS = {
   "explora patagonia": "explora torres del paine",
   "our habitas alula": "habitas alula",
   "the cloister at sea island": "sea island resort",
+  "pacuare lodge": "pacuare lodge by boena",
+  "six senses southern dunes": "six senses southern dunes",
+  "100 princes street": "100 princes st",
 };
 const num = (v) => { const n = parseFloat(v); return isFinite(n) ? n : null; };
 const money = (v) => { const n = num(v); return n == null ? null : Math.round(n * 100) / 100; };
@@ -169,6 +172,32 @@ async function around(tk, lat, lng, radius, size, d1, d2) {
   return { status: r.status, list, said: r.status === 200 ? null : clip(r.json || r.text, 300) };
 }
 
+// SABRE15. Last look, by NAME, for when our map point is wrong (the re-check found Pikaia Lodge 52 miles
+// from ours, Amanoi 19, COMO Laucala Island 86). Sabre is asked for hotels within 100 miles whose name
+// carries our most telling word. It counts as found only when the names agree BOTH ways: every telling word
+// of ours is in Sabre's name and every telling word of Sabre's is in ours (or the alias table names it),
+// and only one hotel qualifies. Anything looser is reported for a person to read, never matched.
+async function byNameLook(tk, name, lat, lng, d1, d2, city) {
+  const out = { word: null, status: null, names: [], best: null };
+  try {
+    for (const ap of [" ", ""]) {
+      APOS = ap; const mine = keyWords(name), all = new Set(words(name)); const word = mine.filter((w) => w.length >= 4 && !LOOSE.has(w)).sort((a, b) => b.length - a.length)[0]; const alias = ALIAS[norm(name)]; APOS = " ";
+      if (!word || word === out.word) continue; out.word = word;
+      const body = { GetHotelAvailRQ: { SearchCriteria: { OffSet: 1, PageSize: 40, SortBy: "DistanceFrom", SortOrder: "ASC", RateDetailsInd: false, GeoSearch: { GeoRef: { Radius: 100, UOM: "MI", GeoCode: { Latitude: lat, Longitude: lng } } }, HotelPref: { HotelName: word }, RateInfoRef: Object.assign(rateRef(d1, d2, 2), { BestOnly: "1", PrepaidQualifier: "IncludePrepaid" }) } } };
+      const r = await post("/v5/get/hotelavail", auth(tk), JSON.stringify(body), 12000); out.status = r.status;
+      const rs = r.status === 200 && r.json && r.json.GetHotelAvailRS; const got = ((rs && rs.HotelAvailInfos && rs.HotelAvailInfos.HotelAvailInfo) || []).map((h) => h.HotelInfo || {}).filter((i) => !/^zz\b/i.test(String(i.HotelName || "").trim()));
+      APOS = ap; const place = new Set(words(city));
+      const fit = got.filter((i) => { const tw = words(i.HotelName), ts = new Set(tw); const ad = ((i.LocationInfo || {}).Address) || {}; const tx = (v) => (v == null ? "" : typeof v === "object" ? String(v.value || "") : String(v)); const pl = new Set([...place, ...words(tx(ad.CityName)), ...words(tx(ad.CountryName))]);
+        if (alias) return norm(i.HotelName).includes(alias);
+        return mine.length > 0 && mine.every((w) => ts.has(w)) && tw.every((t) => t.length < 3 || STOP.has(t) || LOOSE.has(t) || pl.has(t) || all.has(t)); });
+      const names = got.filter((i) => words(i.HotelName).some((w) => w.includes(word))).slice(0, 6).map((i) => i.HotelName + (num(i.Distance) != null ? " (" + num(i.Distance) + " mi)" : "")); APOS = " ";
+      if (names.length) out.names = names;
+      if (fit.length === 1) { out.best = { i: fit[0], miles: num(fit[0].Distance) }; return out; }
+    }
+  } catch (e) { APOS = " "; }
+  return out;
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   const q = req.query || {}; const name = String(q.hotel || "").slice(0, 120).trim(), lat = num(q.lat), lng = num(q.lng);
@@ -185,18 +214,8 @@ export default async function handler(req, res) {
     near = p.seen.slice().sort((a, b) => (a.miles == null ? 9 : a.miles) - (b.miles == null ? 9 : b.miles)).slice(0, 6).map((x) => x.i.HotelName + (x.miles != null ? " (" + x.miles + " mi)" : ""));
     if (p.best) { const i = p.best.i; return res.status(200).json({ ok: true, sabreName: i.HotelName, chain: i.ChainName || null, miles: p.best.miles, matchedOn: p.exact ? "name and position" : "position and most of the name" }); }
   }
-  // SABRE14. Last look, by NAME: is a hotel carrying our name's most telling word listed anywhere within
-  // 100 miles? This is for when our map point is wrong (a head office, the wrong island). It never counts
-  // as found: it is reported beside "not found" so a person can look. If Sabre refuses the request, it is skipped.
   let byName = null;
-  try {
-    const word = keyWords(name).filter((w) => w.length >= 4 && !LOOSE.has(w)).sort((a, b) => b.length - a.length)[0];
-    if (word && !(err && !near.length)) {
-      const body = { GetHotelAvailRQ: { SearchCriteria: { OffSet: 1, PageSize: 40, SortBy: "DistanceFrom", SortOrder: "ASC", RateDetailsInd: false, GeoSearch: { GeoRef: { Radius: 100, UOM: "MI", GeoCode: { Latitude: lat, Longitude: lng } } }, HotelPref: { HotelName: word }, RateInfoRef: Object.assign(rateRef(d1, d2, 2), { BestOnly: "1", PrepaidQualifier: "IncludePrepaid" }) } } };
-      const r = await post("/v5/get/hotelavail", auth(tk), JSON.stringify(body), 12000);
-      const rs = r.status === 200 && r.json && r.json.GetHotelAvailRS; const got = (rs && rs.HotelAvailInfos && rs.HotelAvailInfos.HotelAvailInfo) || [];
-      byName = { word, status: r.status, names: got.map((h) => h.HotelInfo || {}).filter((i) => words(i.HotelName).some((w) => w === word || w.includes(word))).slice(0, 6).map((i) => i.HotelName + (num(i.Distance) != null ? " (" + num(i.Distance) + " mi)" : "")) };
-    }
-  } catch (e) { byName = null; }
+  if (!(err && !near.length)) { byName = await byNameLook(tk, name, lat, lng, d1, d2, String(q.city || "").slice(0, 80));
+    if (byName.best) { const i = byName.best.i; return res.status(200).json({ ok: true, sabreName: i.HotelName, chain: i.ChainName || null, miles: byName.best.miles, matchedOn: "name only: our map point is " + byName.best.miles + " miles from Sabre's" }); } }
   return res.status(200).json({ ok: false, reason: err && !near.length ? "sabre-error: " + err : "not-in-sabre", near, byName });
 }
