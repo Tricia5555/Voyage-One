@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1165";
+const BUILD = "M1166";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -20155,6 +20155,13 @@ function OneList({ onPick, onBack, onHome, initial }) {
   const [dineType, setDineType] = useState("");
   // addSel: the "around the event" add-ons the client has chosen on the page (name -> add-on).
   const [addSel, setAddSel] = useState({});
+  // M1166 (Tricia, 22 Dec 2026): "I should, in every experience, be able to click ideas / tickets / events and it will remember that I want
+  // it just like when I click a particular hotel. I will not be able to remember on the next page what I liked." So every idea in an
+  // "around it" list, and every ticket row on a page that has no day-by-day picker, carries one button. A kept item rides the SAME road as
+  // an add-on (addSel -> planEv.addOns -> the trip’s things to do), so it shows in "Your package so far" and arrives in the trip. No new store.
+  const keepIdea = (name) => setAddSel((m) => { const n = { ...m }; if (n[name]) delete n[name]; else n[name] = { name, date: "", noDay: true }; return n; });
+  const keepBtn = (name, tight) => { if (!name) return null; const on = !!addSel[name];
+    return (<button className="vo-noprint" onClick={() => keepIdea(name)} style={{ display: "inline-block", marginTop: tight ? 0 : 7, border: `1px solid ${t.pine}`, background: on ? t.pine : "none", color: on ? t.paper : t.pine, borderRadius: 999, padding: tight ? "5px 11px" : "7px 14px", fontSize: 12, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", fontFamily: font.ui, cursor: "pointer", whiteSpace: "nowrap" }}>{on ? "\u2713 On my trip" : "Add to my trip"}</button>); };
   const shell = { maxWidth: 940, margin: "0 auto", padding: "36px clamp(20px,5vw,48px) 100px", position: "relative", zIndex: 1 };
   const grid = { display: "grid", gap: 20, gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" };
   const tile = { textAlign: "left", background: t.pine, border: `1px solid ${t.pineSoft}`, borderRadius: 18, padding: "26px 28px", cursor: "pointer", display: "flex", flexDirection: "column", gap: 7 };
@@ -20181,8 +20188,10 @@ function OneList({ onPick, onBack, onHome, initial }) {
   const secHead = (title) => (<div style={{ fontFamily: font.display, fontSize: 27, color: t.ink, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.09em", textAlign: "center", marginBottom: 12 }}>{title}</div>);
   const sect = (title, body) => (<div><div style={secTitle}>{title}</div><div style={{ fontSize: 15.5, color: t.inkSoft, lineHeight: 1.65 }}>{body}</div></div>);
   const stayList = (arr) => (<div style={{ display: "flex", flexDirection: "column", gap: 12 }}>{(arr || []).map((s, k) => (<div key={k} style={{ background: t.pine, borderRadius: 14, padding: "16px 18px" }}><div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}><div style={{ fontFamily: font.display, fontSize: 22, color: t.paper }}>{s.name}</div>{s.area ? <div style={{ fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: t.brassLight, fontWeight: 500 }}>{s.area}</div> : null}</div><div style={{ fontSize: 14, color: "#D8D2C6", lineHeight: 1.55, marginTop: 5 }}>{s.note}</div></div>))}</div>);
-  const beyondList = (arr) => (<div style={{ display: "flex", flexDirection: "column", gap: 11 }}>{(arr || []).map((b, k) => (<div key={k} style={{ fontSize: 15, color: t.inkSoft, lineHeight: 1.55 }}><strong style={{ color: t.ink }}>{b.name}</strong>{b.tag ? <span style={{ fontSize: 10.5, letterSpacing: ".12em", textTransform: "uppercase", color: t.brass, fontWeight: 700, marginLeft: 8 }}>{b.tag}</span> : null} — {b.note}{b.link ? <> <a href={b.link} target="_blank" rel="noopener noreferrer" style={{ color: t.brass, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>{b.linkLabel || "Visit the site"} →</a></> : null}
-    {b.links && b.links.length ? <div className="vo-noprint" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>{b.links.map((l, i2) => l.ics ? <CalendarButton key={i2} label={l.label} event={l.ics} filename={l.filename} /> : (<a key={i2} href={l.mail ? voMail(l.mail.to, l.mail.subject, l.mail.body, true) : /^mailto:/i.test(l.url) ? voMailUrl(l.url) : brandedLink(l.url, { kind: "experience", name: b.name, city: "" })} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", border: `1px solid ${t.pine}`, color: t.pine, borderRadius: 999, padding: "7px 14px", fontSize: 12, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", textDecoration: "none" }}>{l.label}</a>))}</div> : null}</div>))}</div>);
+  const kg = (sel && sel.guide) || null;   // the open experience, if any
+  const canKeep = !!kg && !kg.closed; const hasPicker = !!(kg && kg.dayPicks && kg.dayPicks.length); const pickerTitle = (kg && kg.daysTitle) || "Choose your days";
+  const beyondList = (arr, keep) => (<div style={{ display: "flex", flexDirection: "column", gap: 11 }}>{(arr || []).map((b, k) => (<div key={k} style={{ fontSize: 15, color: t.inkSoft, lineHeight: 1.55 }}><strong style={{ color: t.ink }}>{b.name}</strong>{b.tag ? <span style={{ fontSize: 10.5, letterSpacing: ".12em", textTransform: "uppercase", color: t.brass, fontWeight: 700, marginLeft: 8 }}>{b.tag}</span> : null} — {b.note}{b.link ? <> <a href={b.link} target="_blank" rel="noopener noreferrer" style={{ color: t.brass, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>{b.linkLabel || "Visit the site"} →</a></> : null}
+    {b.links && b.links.length ? <div className="vo-noprint" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>{b.links.map((l, i2) => l.ics ? <CalendarButton key={i2} label={l.label} event={l.ics} filename={l.filename} /> : (<a key={i2} href={l.mail ? voMail(l.mail.to, l.mail.subject, l.mail.body, true) : /^mailto:/i.test(l.url) ? voMailUrl(l.url) : brandedLink(l.url, { kind: "experience", name: b.name, city: "" })} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", border: `1px solid ${t.pine}`, color: t.pine, borderRadius: 999, padding: "7px 14px", fontSize: 12, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", textDecoration: "none" }}>{l.label}</a>))}</div> : null}{canKeep && keep ? <div>{keepBtn(b.name)}</div> : null}</div>))}</div>);
   // daysIntro and the pick notes are WRITTEN IN PARAGRAPHS and were being poured into a single
   // div, so every blank line collapsed and the reader got a wall of text. Split on blank lines,
   // and give "Build this trip" the house green wherever it falls so the eye finds the way out of
@@ -20194,7 +20203,7 @@ function OneList({ onPick, onBack, onHome, initial }) {
         : <React.Fragment key={j}>{bit}</React.Fragment>))}
     </div>));
   const bul = (arr) => (<ul style={{ margin: 0, paddingLeft: 20, color: t.inkSoft, fontSize: 15, lineHeight: 1.65 }}>{(arr || []).map((x, k) => (<li key={k} style={{ marginBottom: 8 }}>{x}</li>))}</ul>);
-  const bandTable = (arr) => (<div style={{ display: "flex", flexDirection: "column", gap: 0, border: `1px solid ${t.line}`, borderRadius: 12, overflow: "hidden", marginTop: 12 }}>{(arr || []).map((b, k) => (<div key={k} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "11px 15px", background: k % 2 ? t.card : t.white, borderTop: k ? `1px solid ${t.line}` : "none" }}><span style={{ fontSize: 14.5, color: t.ink }}>{b.label}</span><span style={{ fontFamily: font.display, fontSize: 17, color: t.pine, fontWeight: 600, whiteSpace: "nowrap" }}>{b.price}</span></div>))}</div>);
+  const bandTable = (arr) => (<div style={{ display: "flex", flexDirection: "column", gap: 0, border: `1px solid ${t.line}`, borderRadius: 12, overflow: "hidden", marginTop: 12 }}>{(arr || []).map((b, k) => (<div key={k} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "11px 15px", background: k % 2 ? t.card : t.white, borderTop: k ? `1px solid ${t.line}` : "none" }}><span style={{ fontSize: 14.5, color: t.ink }}>{b.label}</span><span style={{ display: "flex", alignItems: "center", gap: 10 }}><span style={{ fontFamily: font.display, fontSize: 17, color: t.pine, fontWeight: 600, whiteSpace: "nowrap" }}>{b.price}</span>{canKeep && !hasPicker ? keepBtn("Tickets \u00b7 " + b.label, true) : null}</span></div>))}{canKeep && hasPicker ? <div style={{ padding: "10px 15px", fontSize: 13.5, color: t.inkSoft, background: t.white, borderTop: `1px solid ${t.line}` }}>You choose yours above, under {"\u201c"}{pickerTitle}{"\u201d"} {"\u2014"} tap one to open it, then Add.</div> : null}</div>);
   if (sel) {
     const ev = sel, g = ev.guide;
     const picks = (g && g.dayPicks) || null;
@@ -20369,7 +20378,7 @@ function OneList({ onPick, onBack, onHome, initial }) {
             {selDayLabels.length ? <div style={{ fontSize: 14.5, color: t.ink, marginBottom: 6 }}><span style={{ color: t.inkFaint }}>{L.recapLabel}{selDayLabels.length > 1 ? "s" : ""} · </span><strong>{selDayLabels.join(", ")}</strong></div> : null}
             {costumePick ? <div style={{ fontSize: 14.5, color: t.ink, marginBottom: (stayPick || Object.keys(dineSel).length) ? 6 : 0 }}><span style={{ color: t.inkFaint }}>Costume · </span><strong>{costumePick.name}</strong></div> : null}
             {stayPick ? <div style={{ fontSize: 14.5, color: t.ink, marginBottom: Object.keys(dineSel).length ? 6 : 0 }}><span style={{ color: t.inkFaint }}>Hotel · </span><strong>{stayPick.name}</strong></div> : null}
-            {Object.keys(addSel).length ? <div style={{ fontSize: 14.5, color: t.ink, marginBottom: Object.keys(dineSel).length ? 6 : 0 }}><span style={{ color: t.inkFaint }}>Also · </span><strong>{Object.keys(addSel).map((n) => n + (addSel[n].date ? " (" + niceDay(addSel[n].date) + ")" : addWin.length ? " (day to choose)" : "")).join(" · ")}</strong></div> : null}
+            {Object.keys(addSel).length ? <div style={{ fontSize: 14.5, color: t.ink, marginBottom: Object.keys(dineSel).length ? 6 : 0 }}><span style={{ color: t.inkFaint }}>Also · </span><strong>{Object.keys(addSel).map((n) => n + (addSel[n].date ? " (" + niceDay(addSel[n].date) + ")" : addSel[n].noDay ? "" : addWin.length ? " (day to choose)" : "")).join(" · ")}</strong></div> : null}
             {Object.keys(dineSel).length ? <div style={{ fontSize: 14.5, color: t.ink }}><span style={{ color: t.inkFaint }}>Table{Object.keys(dineSel).length > 1 ? "s" : ""} · </span><strong>{Object.keys(dineSel).join(", ")}</strong></div> : null}
           </div>) : null}
           <button onClick={() => ready && onPick(planEv)} disabled={!ready} style={{ background: ready ? t.pine : t.mist, color: ready ? t.paper : t.inkFaint, border: "none", borderRadius: 999, padding: "15px 36px", fontSize: 16, fontWeight: 500, cursor: ready ? "pointer" : "default" }}>Build this trip →</button>
@@ -20647,7 +20656,7 @@ function OneList({ onPick, onBack, onHome, initial }) {
               </div>
             </div>
             {g.dineMore ? <div style={{ fontSize: 13.5, color: t.inkFaint, lineHeight: 1.55, marginTop: 14 }}>{g.dineMore}</div> : null}</div>); })() : null}
-          {g.beyond ? (<div>{secHead(L.beyondTitle)}{beyondList(g.beyond)}</div>) : null}
+          {g.beyond ? (<div>{secHead(L.beyondTitle)}{beyondList(g.beyond, true)}</div>) : null}
           {photoBand(3)}
           {g.notes ? (<div>{secHead("Insider notes")}{bul(g.notes)}</div>) : null}
           {g.bookOrder ? (<div>{secHead("What to book, and in what order")}
