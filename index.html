@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1166";
+const BUILD = "M1167";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -24046,7 +24046,9 @@ function sabrePlanLabel(x) {
   if (abbreviated && first && SABRE_RATEISH.test(first) && !/\b(room|suite|king|queen)\b/i.test(first) && first.length <= 70) return first;
   return String(x.plan || "Rate").replace(/\s*-\s*(ro|bb|hb|fb)\b.*$/i, "").replace(/\s*-\s*$/, "").trim() || x.plan || "Rate";
 }
-function SabreRateRow({ room, x, nights, on, onPick }) {
+// M1167 (Tricia, 29 Dec 2026: "let’s use Sabre and create a booking"): once a rate is chosen, a second button opens the checkout page
+// (/book.html) with Sabre’s key for that rate. The checkout is a separate, bare page on purpose; nothing about the card is handled here.
+function SabreRateRow({ room, x, nights, on, onPick, book }) {
   const hi = x.nightly && x.nightly.length > 1 ? Math.max(...x.nightly.map((n) => n.amount)) : null;
   const lo = x.nightly && x.nightly.length > 1 ? Math.min(...x.nightly.map((n) => n.amount)) : null;
   const varies = hi != null && hi > lo;
@@ -24065,6 +24067,7 @@ function SabreRateRow({ room, x, nights, on, onPick }) {
     </div>) : null}
     {x.hotelCurrency && x.hotelTotal ? <div style={{ fontSize: 11.5, color: t.inkFaint, marginTop: 6 }}>The hotel charges in {x.hotelCurrency}: {Number(x.hotelTotal).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {x.hotelCurrency} for the stay.</div> : null}
     <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); onPick(); }} style={{ marginTop: 10, background: on ? t.pine : "none", color: on ? t.paper : t.pine, border: `1px solid ${t.pine}`, borderRadius: 999, padding: "8px 16px", fontSize: 12.5, fontWeight: 700, fontFamily: font.ui, letterSpacing: ".04em", cursor: "pointer" }}>{on ? "✓ Your room and rate" : "Choose this rate"}</button>
+    {on && x.key && book ? <a className="vo-noprint" href={"/book.html#" + encodeURIComponent(JSON.stringify({ k: x.key, h: book.h, r: room.room, p: sabrePlanLabel(x), in: book.in, out: book.out, g: book.g, t: x.total }))} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()} style={{ display: "inline-block", marginTop: 10, marginLeft: 8, background: t.pine, color: t.paper, border: `1px solid ${t.pine}`, borderRadius: 999, padding: "8px 18px", fontSize: 12.5, fontWeight: 700, fontFamily: font.ui, letterSpacing: ".04em", textDecoration: "none" }}>Reserve this room {"\u2192"}</a> : null}
   </div>);
 }
 function SabreRooms({ hotel, info, stayDates, pax, chosen, onChoose, onStatus }) {
@@ -24090,7 +24093,7 @@ function SabreRooms({ hotel, info, stayDates, pax, chosen, onChoose, onStatus })
   const roomBlock = (g, k) => { const showAll = !!open[g.room + k]; const rs = showAll ? g.rates : g.rates.slice(0, 3); return (<div key={g.room + k} style={{ marginTop: 16 }}>
     <div style={{ fontFamily: font.display, fontSize: 20, fontWeight: 600, color: t.ink, lineHeight: 1.15 }}>{g.room}</div>
     <div style={{ fontSize: 12, color: t.brass, letterSpacing: ".06em", marginTop: 2 }}>{[g.bed, g.view, g.accessible ? "Accessible room" : null].filter(Boolean).join(" · ")}</div>
-    {rs.map((x, j) => <SabreRateRow key={j} room={g} x={x} nights={nights} on={isOn(g, x)} onPick={() => pick(g, x)} />)}
+    {rs.map((x, j) => <SabreRateRow key={j} room={g} x={x} nights={nights} on={isOn(g, x)} onPick={() => pick(g, x)} book={{ h: hotel, in: d.checkIn, out: d.checkOut, g: d.guests }} />)}
     {g.rates.length > 3 ? <button type="button" onClick={(e) => { e.stopPropagation(); setOpen({ ...open, [g.room + k]: !showAll }); }} style={{ marginTop: 8, background: "none", border: "none", color: t.pine, fontSize: 13, fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 3, cursor: "pointer", padding: 0, fontFamily: font.ui }}>{showAll ? "Show fewer rates" : `Show all ${g.rates.length} rates for this room`}</button> : null}
   </div>); };
   return (<div onClick={(e) => e.stopPropagation()} style={box}>
