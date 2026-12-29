@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- SABRE20 (29 Dec 2026). The checkout page. It is deliberately bare: no outside script, font, map, image or analytics of any kind is
+     loaded here, and the rule below forbids the browser from loading one, so nothing but this page can see what is typed.
+     The card goes from this page to /api/sabre-book and from there into Sabre's booking request. It is not saved anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Reserve · Voyage One</title>
+<style>
+  :root { --pine:#1F3D2B; --brass:#9A7B3F; --ink:#1c1c1c; --soft:#5d5a53; --line:#ddd8cc; --paper:#F6F4EF; --bad:#A12A1E; }
+  body { font: 16px/1.55 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--paper); margin: 0; padding: 22px 16px 60px; }
+  main { max-width: 620px; margin: 0 auto; }
+  .brand { font: 600 26px/1.1 Georgia, "Times New Roman", serif; color: var(--pine); text-align: center; letter-spacing: .01em; }
+  h1 { font: 600 24px/1.2 Georgia, "Times New Roman", serif; margin: 18px 0 2px; }
+  h2 { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--brass); margin: 0 0 10px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; } .row > div { flex: 1 1 130px; min-width: 0; }
+  label { display: block; font-size: 13px; color: var(--soft); margin: 10px 0 3px; }
+  input { width: 100%; box-sizing: border-box; height: 46px; border: 1px solid #b9b3a5; border-radius: 8px; padding: 0 12px; font-size: 16px; background: #fff; color: var(--ink); }
+  input.err { border-color: var(--bad); background: #fdf3f1; }
+  .big { font: 700 26px/1.1 Georgia, serif; } .soft { color: var(--soft); font-size: 14px; } .bad { color: var(--bad); font-weight: 600; } .good { color: var(--pine); font-weight: 700; }
+  .line { display: flex; justify-content: space-between; gap: 14px; padding: 5px 0; font-size: 15px; } .line + .line { border-top: 1px solid #eee9de; }
+  button { width: 100%; height: 52px; border: 0; border-radius: 999px; background: var(--pine); color: #fff; font-size: 17px; font-weight: 700; margin-top: 16px; }
+  button.plain { background: none; color: var(--pine); border: 1px solid var(--pine); height: 46px; font-size: 15px; }
+  button:disabled { background: #9aa39d; }
+  .chk { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 14.5px; } .chk input { width: 22px; height: 22px; flex: 0 0 22px; margin-top: 1px; }
+  .hide { display: none; } .num { font: 700 30px/1.1 Georgia, serif; letter-spacing: .04em; }
+  @media print { button, .noprint { display: none !important; } body { background: #fff; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Voyage One</div>
+  <div id="wait" class="card"><span class="soft">Confirming the rate with the hotel…</span></div>
+  <div id="stop" class="card hide"></div>
+
+  <div id="stay" class="hide">
+    <h1 id="hotel"></h1><div class="soft" id="room"></div>
+    <div class="card"><h2>Your stay</h2><div id="lines"></div></div>
+    <div class="card"><h2>The cancellation rule</h2><div id="cancel"></div><div class="soft" id="pay" style="margin-top:8px"></div></div>
+
+    <div class="card"><h2>The guest</h2>
+      <div class="row"><div><label for="gf">First name</label><input id="gf" autocomplete="given-name"></div><div><label for="gl">Last name</label><input id="gl" autocomplete="family-name"></div></div>
+      <div class="row"><div><label for="em">E-mail</label><input id="em" type="email" autocomplete="email" inputmode="email"></div><div><label for="ph">Phone</label><input id="ph" type="tel" autocomplete="tel" inputmode="tel"></div></div>
+    </div>
+
+    <div class="card"><h2>The card</h2>
+      <div class="soft" id="takes"></div>
+      <div class="row"><div><label for="cf">First name on the card</label><input id="cf" autocomplete="cc-given-name"></div><div><label for="cl">Last name on the card</label><input id="cl" autocomplete="cc-family-name"></div></div>
+      <label for="cn">Card number</label><input id="cn" inputmode="numeric" autocomplete="cc-number" maxlength="23">
+      <div class="row"><div><label for="cm">Month</label><input id="cm" inputmode="numeric" autocomplete="cc-exp-month" maxlength="2" placeholder="MM"></div><div><label for="cy">Year</label><input id="cy" inputmode="numeric" autocomplete="cc-exp-year" maxlength="4" placeholder="YYYY"></div><div><label for="cv">Security code</label><input id="cv" inputmode="numeric" autocomplete="cc-csc" maxlength="4"></div></div>
+      <label for="as">Billing street</label><input id="as" autocomplete="address-line1">
+      <div class="row"><div><label for="ac">City</label><input id="ac" autocomplete="address-level2"></div><div><label for="at">State or province</label><input id="at" autocomplete="address-level1"></div></div>
+      <div class="row"><div><label for="az">Postal code</label><input id="az" autocomplete="postal-code"></div><div><label for="ao">Country, two letters</label><input id="ao" autocomplete="country" maxlength="2" value="US"></div></div>
+      <div class="soft" style="margin-top:10px">Your card goes to the hotel with the reservation. It is not saved by Voyage One.</div>
+    </div>
+
+    <div class="card hide" id="codeBox"><h2>Booking code</h2><label for="bc">Reservations are open by code for now</label><input id="bc" type="password" autocomplete="off"></div>
+
+    <label class="chk"><input type="checkbox" id="agree"><span>I have read the cancellation rule and the total above.</span></label>
+    <div id="msg" class="bad" style="margin-top:12px"></div>
+    <button id="go">Reserve this room</button>
+    <div class="soft" style="text-align:center;margin-top:10px">The reservation is made with the hotel, in the guest's name.</div>
+  </div>
+
+  <div id="done" class="hide">
+    <h1>Your room is reserved</h1>
+    <div class="card"><h2>Reservation code</h2><div class="num" id="conf"></div><div id="hconf" style="margin-top:8px"></div><div class="soft" id="dstat" style="margin-top:6px"></div></div>
+    <div class="card"><h2>Your stay</h2><div id="dlines"></div></div>
+    <div class="card"><h2>The cancellation rule</h2><div id="dcancel"></div></div>
+    <button class="plain noprint" id="print">Print or save this page</button>
+    <div class="card noprint" style="margin-top:22px"><h2>Cancel this reservation</h2><div class="soft">Cancelling here tells the hotel straight away. The rule above decides whether anything is owed.</div>
+      <div id="cmsg" class="bad" style="margin-top:8px"></div><button class="plain" id="cancelBtn">Cancel this reservation</button></div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var usd = function (n) { return n == null ? "" : "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var day = function (d) { try { var p = String(d).slice(0, 10).split("-"); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString("en-US", { weekday: "short", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }); } catch (e) { return d; } };
+  var show = function (id, on) { $(id).classList[on ? "remove" : "add"]("hide"); };
+  var api = function (body, code) { return fetch("/api/sabre-book", { method: "POST", headers: { "Content-Type": "application/json", "X-Booking-Code": code || "" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, net: true, reason: "The connection dropped." }; }); };
+  var stop = function (html) { show("wait", false); show("stay", false); $("stop").innerHTML = html; show("stop", true); };
+  var S = null, P = null, last = "";
+  try { S = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+  if (!S || !S.k) { stop('<span class="bad">No room was chosen.</span><div class="soft" style="margin-top:6px">Go back to the hotel, choose a room and rate, and tap Reserve this room.</div>'); return; }
+
+  var lines = function () { var n = S.in && S.out ? Math.round((Date.parse(S.out) - Date.parse(S.in)) / 86400000) : null; var L = [];
+    if (S.in) L.push(["Arrive", day(S.in)]); if (S.out) L.push(["Leave", day(S.out)]);
+    if (n) L.push(["Nights", n]); if (S.g) L.push(["Guests", S.g + ", one room"]);
+    if (P.plan || S.p) L.push(["Rate", S.p || P.plan]);
+    if (P.beforeTax != null) L.push(["Before tax", usd(P.beforeTax)]);
+    if (P.beforeTax != null && P.total != null) L.push(["Tax and fees", usd(P.total - P.beforeTax)]);
+    if (P.total != null) L.push(["<strong>Total with tax</strong>", '<span class="big">' + usd(P.total) + "</span>"]);
+    if (P.hotelCurrency && P.hotelTotal) L.push(["The hotel charges in " + esc(P.hotelCurrency), Number(P.hotelTotal).toLocaleString("en-US", { minimumFractionDigits: 2 }) + " " + esc(P.hotelCurrency)]);
+    return L.map(function (x) { return '<div class="line"><span>' + x[0] + "</span><span style=\"text-align:right\">" + (typeof x[1] === "string" && x[1].indexOf("<") === 0 ? x[1] : esc(x[1])) + "</span></div>"; }).join(""); };
+  var cancelHtml = function () { return P.refundable === false ? '<span class="bad">Non-refundable.</span> Once reserved, this rate cannot be cancelled for a refund.' : P.refundable === true ? '<span class="good">Refundable.</span> ' + esc(P.cancel || "") : esc(P.cancel || "The hotel did not state its cancellation rule for this rate. Ask before reserving."); };
+
+  Promise.all([api({ do: "status" }), api({ do: "check", key: S.k })]).then(function (r) {
+    var st = r[0], p = r[1];
+    if (!st.on) { stop('<span class="bad">Reservations are not open yet.</span>'); return; }
+    if (!p.ok) { stop('<span class="bad">This rate could not be confirmed.</span><div class="soft" style="margin-top:6px">Rates are held for a short time. Go back to the hotel, reload its rooms and rates, and choose again.</div><div class="soft" style="margin-top:8px">' + esc(p.reason || "") + "</div>"); return; }
+    P = p; $("hotel").textContent = S.h || P.hotel || "Your hotel"; $("room").textContent = S.r || "";
+    $("lines").innerHTML = (P.priceChanged || (S.t != null && P.total != null && Math.abs(Number(S.t) - P.total) > 0.5) ? '<div class="bad" style="margin-bottom:8px">The price changed since you chose it' + (S.t != null ? " (it was " + usd(S.t) + ")" : "") + ". The total below is the hotel's price now.</div>" : "") + lines();
+    $("cancel").innerHTML = cancelHtml();
+    $("pay").textContent = P.policy === "DEPOSIT" ? "This rate is paid in advance: the hotel charges the card under its own terms." : "The card guarantees the room. The hotel charges it under the rule above, or at the hotel.";
+    $("takes").textContent = P.cardNames && P.cardNames.length ? "This hotel takes " + P.cardNames.join(", ") + "." : "";
+    show("codeBox", !!st.needsCode); show("wait", false); show("stay", true);
+  });
+
+  var val = function (id) { return $(id).value.trim(); };
+  $("go").onclick = function () {
+    var ids = ["gf", "gl", "em", "ph", "cn", "cm", "cy", "cv", "as", "ac", "az", "ao"]; ids.forEach(function (i) { $(i).classList.remove("err"); });
+    var miss = ids.filter(function (i) { return !val(i); }); if (miss.length) { miss.forEach(function (i) { $(i).classList.add("err"); }); $("msg").textContent = "Please fill in the boxes marked in red."; return; }
+    if (!$("agree").checked) { $("msg").textContent = "Please tick the box to say you have read the cancellation rule and the total."; return; }
+    $("msg").textContent = ""; $("go").disabled = true; $("go").textContent = "Reserving…"; last = val("gl");
+    api({ do: "book", bookingKey: P.bookingKey, policy: P.policy, cards: P.cards || [], guest: { first: val("gf"), last: val("gl"), email: val("em"), phone: val("ph") },
+      card: { first: val("cf"), last: val("cl"), number: val("cn"), month: val("cm"), year: val("cy"), cvv: val("cv"), address: { street: val("as"), city: val("ac"), state: val("at"), zip: val("az"), country: val("ao") } } }, $("bc").value)
+    .then(function (j) {
+      if (j.ok) { ["cn", "cv", "cm", "cy"].forEach(function (i) { $(i).value = ""; });
+        $("conf").textContent = j.confirmationId; $("hconf").innerHTML = j.hotelConfirmation ? "The hotel's own confirmation number: <strong>" + esc(j.hotelConfirmation) + "</strong>" : '<span class="soft">The hotel\'s own confirmation number follows by e-mail from the hotel.</span>';
+        $("dstat").textContent = [S.h || j.hotelName || "", j.hotelStatus ? "Status: " + j.hotelStatus : "", j.card && j.lastFour ? j.card + " ending " + j.lastFour : ""].filter(Boolean).join(" · ");
+        $("dlines").innerHTML = lines(); $("dcancel").innerHTML = cancelHtml(); show("stay", false); show("done", true); window.scrollTo(0, 0); return; }
+      $("go").disabled = false; $("go").textContent = "Reserve this room";
+      var map = { number: "cn", cvv: "cv", expiry: "cm", email: "em", phone: "ph", guest: "gf", address: "as", code: "bc" }; if (j.field && map[j.field]) $(map[j.field]).classList.add("err");
+      if (j.unknown || j.net) { $("go").disabled = true; $("msg").textContent = j.net ? "The connection dropped while reserving, so we cannot tell whether the room was reserved. Please do NOT try again. Voyage One will check and write to you." : j.reason; return; }
+      if (j.expired) { stop('<span class="bad">The confirmed rate has lapsed.</span><div class="soft" style="margin-top:6px">Go back to the hotel, reload its rooms and rates, and choose again. Nothing was reserved.</div>'); return; }
+      $("msg").textContent = (j.field ? "" : "The hotel's system did not accept the reservation. Nothing was reserved. ") + (j.reason || "");
+    });
+  };
+  $("print").onclick = function () { window.print(); };
+  var armed = false;
+  $("cancelBtn").onclick = function () {
+    if (!armed) { armed = true; $("cancelBtn").textContent = "Yes, cancel it now"; $("cmsg").textContent = "Tap again to cancel. This cannot be undone here."; return; }
+    $("cancelBtn").disabled = true; $("cancelBtn").textContent = "Cancelling…"; $("cmsg").textContent = "";
+    api({ do: "cancel", confirmationId: $("conf").textContent, last: last }).then(function (j) {
+      if (j.ok) { $("cancelBtn").classList.add("hide"); $("cmsg").className = "good"; $("cmsg").textContent = "Cancelled. " + (j.hotelStatus ? "Status: " + j.hotelStatus + ". " : "") + "Keep this page as your record."; return; }
+      $("cancelBtn").disabled = false; $("cancelBtn").textContent = "Cancel this reservation"; armed = false; $("cmsg").textContent = j.reason || "It could not be cancelled here."; });
+  };
+})();
+</script>
+</body>
+</html>
