@@ -1,5 +1,8 @@
 // api/sabre-rates.js — one of OUR hotels, the client's dates: its rooms and rates, from Sabre.
 //
+// SABRE20 (29 Dec 2026): each rate now carries Sabre's own key for it ("key"), which the booking page hands back to
+// Sabre to confirm the price and reserve. Nothing else in this file changed.
+//
 // SABRE14 (15 Dec 2026), from the re-check (1,192 found, 179 not, 8 unanswered):
 //   - "The Ritz-Carlton Budapest" matched "W Budapest": the whole-name-inside-ours rule accepted a name made
 //     only of a place word. It now needs a telling word, like every other loose rule.
@@ -325,7 +328,7 @@ function shape(json, d1, nightsN) {
       if (!groups.has(key)) groups.set(key, { room: name, sabreType: title(r.RoomType || ""), bed, view, accessible, rates: [] });
       const g0 = groups.get(key); if (!g0.view && view) g0.view = view;
       const dup = g0.rates.find((x) => x.plan === title(p.RatePlanName || "") && x.total === total); if (dup) continue;
-      groups.get(key).rates.push({ plan: title(p.RatePlanName || (r.RoomDescription && r.RoomDescription.Name) || "Rate"), detail: text ? title(text) : null,
+      groups.get(key).rates.push({ key: p.RateKey || null, plan: title(p.RatePlanName || (r.RoomDescription && r.RoomDescription.Name) || "Rate"), detail: text ? title(text) : null,
         refundable: cp && typeof cp.Refundable === "boolean" ? cp.Refundable : null, cancel: cp && cp.Refundable === false ? null : cancelText(cp), prepaid: typeof p.PrepaidIndicator === "boolean" ? p.PrepaidIndicator : null,
         breakfast: typeof meals.Breakfast === "boolean" ? meals.Breakfast : null, meal: meals.MealPlanDescription || null,
         total, beforeTax: before, taxes: money(conv.Taxes && conv.Taxes.Amount), perNight: money(conv.AverageNightlyRate),
