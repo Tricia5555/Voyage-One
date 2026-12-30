@@ -209,7 +209,11 @@ export default async function handler(req, res) {
   const q = req.query || {}; const name = String(q.hotel || "").slice(0, 120).trim(), lat = num(q.lat), lng = num(q.lng);
   if (!name || lat == null || lng == null) return res.status(200).json({ ok: false, reason: "need hotel, lat and lng" });
   const tk = await token(); if (!tk) return res.status(200).json({ ok: false, reason: "sign-in" });
-  const plus = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10); const d1 = plus(60), d2 = plus(61);
+  const plus = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10); const day = /^\d{4}-\d{2}-\d{2}$/.test(String(q.checkIn || "")) && !isNaN(Date.parse(q.checkIn)) ? String(q.checkIn) : null;
+  // SABRE21 (30 Dec 2026): &checkIn=YYYY-MM-DD. The look-up asks Sabre about a night sixty days from today, and a
+  // seasonal hotel that is shut on that night may not be listed at all (Grand Hotel a Villa Feltrinelli, shut until
+  // 16 April, answered not-in-sabre on 30 Dec for a night in late February). A date inside its season settles it.
+  const d1 = day || plus(60), d2 = day ? new Date(Date.parse(day) + 86400000).toISOString().slice(0, 10) : plus(61);
   let near = [], err = null;
   for (const [radius, size] of [[0.5, 40], [3, 60], [15, 200]]) {   // SABRE12: a third, wide look (15 miles) before a hotel is called absent
     const r = await around(tk, lat, lng, radius, size, d1, d2);
