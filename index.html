@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1167";
+const BUILD = "M1168";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -2344,6 +2344,7 @@ const SHOW_RATES = false;
 // can always pin the tier by hand.
 const ULTRA_LUX = [
   // M1160, Gold List 2027 additions — Tricia 21 Dec 2026 (see the note in HOTELS).
+  "Grand Hotel a Villa Feltrinelli",   // M1168 — Ultra by Tricia’s brief of 30 Dec 2026
   "Abadia LeDomaine", "Castello di Vicarello", "Dunton Hot Springs", "Chileno Bay Resort", "Joali Being", "The Okura Tokyo", "Kisawa Sanctuary",
   "Estelle Manor",   // Cotswolds — editorial tier set 12 Oct 2026
   // Chicago (Tricia, 20 Oct 2026): no Ultra Luxury — "let's make them all luxury". The Langham was Ultra for one build (M919–M920).
@@ -6171,6 +6172,12 @@ const FAVORITES = {
   ],
   "Cyprus": [
     { name: "Anassa", area: "Akamas coast, near Polis", rate: null, ourTake: "A whitewashed, village-style resort above its own long beach on the quiet north-west coast, at the edge of the Akamas peninsula. Condé Nast Traveler Gold List 2027." },
+  ],
+  // M1168, 30 Dec 2026 — Tricia’s brief: Grand Hotel a Villa Feltrinelli IN, Ultra Luxury, Lake Garda its own place.
+  // Read on the hotel’s own page 30 Dec: 2027 season 16 April to 17 October. Read on Michelin’s page: two stars.
+  // The name is the hotel’s own; Sabre’s spelling was not checked. No Key, Forbes or Virtuoso claim: none was read.
+  "Lake Garda": [
+    { name: "Grand Hotel a Villa Feltrinelli", area: "Gargnano · western shore", rate: null, ourTake: "The Feltrinelli family’s 1892 lakeside villa, now twenty rooms in the house and its park — frescoed ceilings, gardens down to the water, and a two-Michelin-star table under the pergola. The 2027 season runs 16 April to 17 October." },
   ],
   "Dunton": [
     { name: "Dunton Hot Springs", area: "San Juan Mountains · south-west Colorado", rate: null, ourTake: "A restored nineteenth-century mining ghost town of hand-hewn log cabins around natural hot springs, all-inclusive, deep in the San Juans. Condé Nast Traveler Gold List 2027." },
@@ -10606,6 +10613,7 @@ const IDEAS = [
   { n: "Puerto Vallarta", set: ["Coastal & seaside","Beach","Historic towns & villages"], act: ["Beach & pool","Food & wine","Art & history"], w: ["Hot & sunny","Warm & mild"], best: "Nov–May", why: "A real Mexican town on the Bay of Banderas — cobbled streets, the Malecón, and the jungle coast to the south by boat." },
   { n: "Dunton", set: ["Mountains & alpine","Countryside"], act: ["Wellness & spa","Photography & scenery","Adventure"], w: ["Cool & crisp","Snowy","Warm & mild"], best: "Year-round", why: "A ghost town in a high valley of the San Juans — hot springs, riding, fly-fishing on the Dolores, and nobody else for miles." },
   { n: "Sedona", set: ["Desert","Ranch & wilderness"], act: ["Hiking & nature","Wellness & spa","Golf","Adventure","Photography & scenery","Equestrian & polo","Fly fishing","Ranches & riding"], w: ["Warm & mild","Cool & crisp"], best: "Mar–May, Sep–Nov", why: "Red-rock cathedrals, a deep wellness scene and canyon golf." },
+  { n: "Lake Garda", set: ["Lakes","Mountains & alpine","Historic towns & villages"], act: ["Food & wine","Sailing & yachting","Hiking & nature","Photography & scenery","Wellness & spa"], w: ["Warm & mild"], best: "May–Sep", why: "Italy’s largest lake — lemon terraces and villas on the western shore, mountains closing in at the north." },
   { n: "Lake Como", set: ["Lakes","Mountains & alpine","Historic towns & villages"], act: ["Food & wine","Wellness & spa","Hiking & nature","Shopping","Sailing & yachting","Deep sea fishing","Photography & scenery"], w: ["Warm & mild"], best: "May–Sep", why: "Villa gardens and steep green shores an hour from Milan." },
   { n: "Serengeti", set: ["Safari & wild","Ranch & wilderness"], act: ["Wildlife","Hiking & nature","Photography & scenery","Adventure"], w: ["Warm & mild"], best: "Jun–Oct", why: "The great migration thundering across endless plains." },
   { n: "Kruger", set: ["Safari & wild","Ranch & wilderness"], act: ["Wildlife","Photography & scenery","Adventure","Family"], w: ["Warm & mild"], best: "May–Sep", why: "Big Five game viewing from polished private lodges." },
@@ -10700,7 +10708,7 @@ const PLACE_REGION = {
   "sardon de duero": "Castilla y León, Spain", "sotogrande": "Andalucía, Spain", "marbella": "Andalucía, Spain",
   "montalcino": "Tuscany, Italy", "chianti": "Tuscany, Italy", "bolgheri": "Tuscany, Italy",
   "chiusdino": "Tuscany, Italy", "erbusco": "Franciacorta, Italy", "alba": "Piedmont, Italy",
-  "cernobbio": "Lake Como, Italy", "bellagio": "Lake Como, Italy", "como": "Lake Como, Italy", "tremezzo": "Lake Como, Italy", "blevio": "Lake Como, Italy", "moltrasio": "Lake Como, Italy", "varenna": "Lake Como, Italy",
+  "cernobbio": "Lake Como, Italy", "bellagio": "Lake Como, Italy", "como": "Lake Como, Italy", "tremezzo": "Lake Como, Italy", "lake garda": "Italy", "gargnano": "Lake Garda, Italy", "sirmione": "Lake Garda, Italy", "desenzano del garda": "Lake Garda, Italy", "limone sul garda": "Lake Garda, Italy", "manerba del garda": "Lake Garda, Italy", "brenzone sul garda": "Lake Garda, Italy", "blevio": "Lake Como, Italy", "moltrasio": "Lake Como, Italy", "varenna": "Lake Como, Italy",
   "positano": "Amalfi Coast, Italy", "ravello": "Amalfi Coast, Italy", "amalfi": "Amalfi Coast, Italy", "praiano": "Amalfi Coast, Italy", "vico equense": "Amalfi Coast, Italy",
   "yountville": "Napa Valley, California", "st. helena": "Napa Valley, California", "calistoga": "Napa Valley, California", "rutherford": "Napa Valley, California", "napa": "Napa Valley, California",
   "san casciano dei bagni": "Tuscany, Italy", "gaiole in chianti": "Tuscany, Italy", "castelnuovo berardenga": "Tuscany, Italy",
@@ -11598,6 +11606,7 @@ function nearMiss(sel) {
   return null;
 }
 const GATEWAY = {
+  "Lake Garda": { air: "Verona", note: "Fly to Verona (VRN), the nearest airport, or to Milan (LIN or MXP), then by car to the lake." },
   "Cyprus": { air: "Paphos", note: "Fly to Paphos (PFO), about an hour by car, or to Larnaca (LCA), about two hours." },
   "Dunton": { air: "Montrose", note: "Fly to Montrose (MTJ), Durango (DRO) or Telluride (TEX), then by car through the San Juan Mountains." },
   "Sardón de Duero": { air: "Madrid", note: "Fly to Madrid (MAD), about two hours by car, or to Valladolid (VLL), half an hour away." },
@@ -13378,7 +13387,7 @@ const TOWN_COORDS = {
   "rosapenna": [55.2, -7.84], "manacor": [39.57, 3.2], "deia": [39.75, 2.65], "elciego": [42.52, -2.62], "briones": [42.54, -2.79], "laguardia": [42.55, -2.58],
   "haro": [42.58, -2.85], "sardon de duero": [41.6, -4.43], "sotogrande": [36.5, -5.54], "chianti": [43.58, 11.32], "bolgheri": [43.23, 10.62], "chiusdino": [43.15, 11.08],
   "erbusco": [45.6, 9.97], "alba": [44.7, 8.03], "cernobbio": [45.83, 9.07], "bellagio": [45.98, 9.25], "como": [45.82, 9.08], "tremezzo": [45.98, 9.23], "blevio": [45.84, 9.1],
-  "moltrasio": [45.86, 9.1], "varenna": [46.01, 9.28], "praiano": [40.61, 14.53], "vico equense": [40.67, 14.43], "yountville": [38.4, -122.36], "st helena": [38.5, -122.47],
+  "moltrasio": [45.86, 9.1], "lake garda": [45.69, 10.66], "gargnano": [45.69, 10.66], "sirmione": [45.49, 10.61], "desenzano del garda": [45.47, 10.54], "limone sul garda": [45.81, 10.79], "manerba del garda": [45.55, 10.55], "brenzone sul garda": [45.7, 10.77], "varenna": [46.01, 9.28], "praiano": [40.61, 14.53], "vico equense": [40.67, 14.43], "yountville": [38.4, -122.36], "st helena": [38.5, -122.47],
   "rutherford": [38.46, -122.42], "napa": [38.3, -122.3], "san casciano dei bagni": [42.87, 11.88], "gaiole in chianti": [43.47, 11.43], "castelnuovo berardenga": [43.35, 11.5],
   "vila nova de gaia": [41.13, -8.62], "savelletri": [40.87, 17.41], "pauillac": [45.2, -0.75], "saint emilion": [44.89, -0.15], "sauternes": [44.53, -0.34],
   "pommard": [47.01, 4.8], "meursault": [46.98, 4.77], "beaune": [47.02, 4.84], "ay": [49.06, 4], "biot": [43.63, 7.1], "val d isere": [45.45, 6.98], "val thorens": [45.3, 6.58],
