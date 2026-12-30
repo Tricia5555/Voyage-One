@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1168";
+const BUILD = "M1169";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -1825,6 +1825,16 @@ const NEARBY_CITIES = {
   // THE SWISS REGIONS PEOPLE TYPE (Tricia, 17 Oct 2026): a lake, a valley or a canton, each
   // borrowing its towns' hotels, grouped by town — the Riviera pattern again.
   "Lake Geneva": ["Geneva", "Lausanne"],
+  // FIVE STAR LAKES (Tricia, 30 Dec 2026): "People often think of them as the destinations." A lake that
+  // travellers name as the place they are going is a destination of its own, borrowing the hotels of the
+  // towns on its shores — the Lake Geneva pattern, for every lake we have a hotel on. One line per lake.
+  // A lake whose town also holds hotels away from the water (Zurich, Udaipur, Taupo) is an alias for the
+  // town instead, in CITY_ALIASES, so the lake's name finds it without claiming those hotels are lakeside.
+  "Lake Lugano": ["Lugano"],
+  "Lake Maggiore": ["Ascona"],
+  "Lake Wakatipu": ["Queenstown"],
+  "Lake Nahuel Huapi": ["Bariloche", "Villa La Angostura"],
+  "Lake Llanquihue": ["Puerto Varas"],
   // THE UNITED KINGDOM BY COUNTRY (Tricia, 17 Oct 2026): "England", "Scotland" and "Northern Ireland" collect their
   // places; "Wales" and "Belfast" hold their own hotels.
   "England": ["London", "Cotswolds", "Henley-on-Thames", "Ascot", "Lytham St Annes", "Windsor", "Berkshire", "Somerset", "Bath", "Hampshire", "New Forest", "Sussex", "Surrey", "Cornwall", "Devon", "Lake District", "Yorkshire"],
@@ -3007,7 +3017,7 @@ const CITIES = [
   "London","Paris","Rome","Florence","Venice","Milan","Naples","Palermo","Sorrento","Positano","Amalfi","Ravello","Capri","Amalfi Coast","Tuscany","Siena","Lucca","San Gimignano","Montalcino","Lake Como","Dolomites","Cinque Terre",
   "Madrid","Barcelona","Seville","Granada","San Sebastián","La Rioja","Córdoba, Spain","Mallorca","Lisbon","Porto","Sintra","Cascais","Óbidos","Comporta","Évora","Alentejo","Algarve","Douro Valley","Portugal",
   "Somerset","Bath","Windsor","Berkshire","New Forest","Hampshire","Sussex","Surrey","Cornwall","Devon","Lake District","Yorkshire","Gleneagles","Braemar","Loch Lomond","Glasgow","Wales","Belfast","Scotland","Northern Ireland",
-  "Amsterdam","Brussels","Antwerp","Copenhagen","Oslo","Trondheim","Reykjavik","Blue Lagoon","Hella","Troll Peninsula","Iceland","Reykjanes Peninsula","South Iceland","North Iceland","Berlin","Munich","Vienna","Prague","Warsaw","Kraków","Poland","Zurich","Zermatt","Lake Geneva","Engadine","Bernese Oberland","Ticino","Valais","Andermatt","Lucerne","Lake Lucerne","Lausanne","Verbier","Crans-Montana","Bad Ragaz","Interlaken","Bern","Lugano","Ascona","Engelberg","Vals","Chamonix","Courchevel","Megève","Chantilly","Provence","Bordeaux","Nice","Dublin","Edinburgh","St Andrews","Athens","Santorini","Mykonos","Istanbul","Bodrum","Marmaris","Cappadocia","Turquoise Coast","Malta","Valletta","Mdina","Attard","Dubrovnik","Dugi Otok","Pelješac","Lake Bled","Portorož","Kranjska Gora","Otočec","Slovenia","Julian Alps","Reykjavik",
+  "Amsterdam","Brussels","Antwerp","Copenhagen","Oslo","Trondheim","Reykjavik","Blue Lagoon","Hella","Troll Peninsula","Iceland","Reykjanes Peninsula","South Iceland","North Iceland","Berlin","Munich","Vienna","Prague","Warsaw","Kraków","Poland","Zurich","Zermatt","Lake Geneva","Lake Garda","Lake Lugano","Lake Maggiore","Lake Wakatipu","Lake Nahuel Huapi","Lake Llanquihue","Engadine","Bernese Oberland","Ticino","Valais","Andermatt","Lucerne","Lake Lucerne","Lausanne","Verbier","Crans-Montana","Bad Ragaz","Interlaken","Bern","Lugano","Ascona","Engelberg","Vals","Chamonix","Courchevel","Megève","Chantilly","Provence","Bordeaux","Nice","Dublin","Edinburgh","St Andrews","Athens","Santorini","Mykonos","Istanbul","Bodrum","Marmaris","Cappadocia","Turquoise Coast","Malta","Valletta","Mdina","Attard","Dubrovnik","Dugi Otok","Pelješac","Lake Bled","Portorož","Kranjska Gora","Otočec","Slovenia","Julian Alps","Reykjavik",
   "Dubai","Marrakech","Atlas Mountains","Skoura","Casablanca","Tamuda Bay","Oualidia","Tokyo","Kyoto","Niseko","Singapore","Hong Kong","Bangkok","Bali","Maldives","Sydney","Queenstown","Cape Town","Kruger","Serengeti","Turks & Caicos",
 ];
 
@@ -11606,6 +11616,11 @@ function nearMiss(sel) {
   return null;
 }
 const GATEWAY = {
+  "Lake Lugano": { air: "Milan", note: "Fly to Milan Malpensa (MXP), about an hour by road across the border; Zurich (ZRH) is two hours by train through the Gotthard base tunnel." },
+  "Lake Maggiore": { air: "Milan", note: "Fly to Milan Malpensa (MXP), about an hour and three quarters by road to Ascona; Zurich (ZRH) is two and a half hours by train to Locarno." },
+  "Lake Llanquihue": { air: "Puerto Montt", note: "Fly to Puerto Montt (PMC) \u2014 the lake is twenty minutes away." },
+  "Lake Nahuel Huapi": { air: "Bariloche", note: "Fly to Bariloche (BRC); the lake begins at the town." },
+  "Lake Wakatipu": { air: "Queenstown", note: "Fly to Queenstown (ZQN), on the lake itself." },
   "Lake Garda": { air: "Verona", note: "Fly to Verona (VRN), the nearest airport, or to Milan (LIN or MXP), then by car to the lake." },
   "Cyprus": { air: "Paphos", note: "Fly to Paphos (PFO), about an hour by car, or to Larnaca (LCA), about two hours." },
   "Dunton": { air: "Montrose", note: "Fly to Montrose (MTJ), Durango (DRO) or Telluride (TEX), then by car through the San Juan Mountains." },
@@ -13017,7 +13032,7 @@ function dayTripsFor(region) { if (!region) return []; const r = bareCity(region
 // Palermo to the Amalfi Coast is 310km of straight line — and a sea crossing.
 const ZONE = {
   "palawan": ["Palawan"], "moyo": ["Moyo Island"],
-  "continental-europe": ["Azores","Greek Islands","Ionian Islands","Dodecanese","Burgundy","Umbria","Scottish Highlands","Cotswolds","Cyclades","Balearics","Corsica","Canary Islands","Aeolian Islands","French Riviera","Oslo","Stockholm","Helsinki","Bodrum","Marmaris","Cappadocia","Turquoise Coast","Paris","Rome","Florence","Venice","Milan","Naples","Sorrento","Positano","Amalfi","Ravello","Amalfi Coast","Tuscany","Siena","Lucca","San Gimignano","Montalcino","Lake Como","Dolomites","Cinque Terre","Pisa","Madrid","Barcelona","Seville","Granada","San Sebastián","La Rioja","Córdoba, Spain","Lisbon","Porto","Sintra","Cascais","Óbidos","Comporta","Évora","Alentejo","Algarve","Faro","Douro Valley","Portugal","Amsterdam","Brussels","Antwerp","Copenhagen","Trondheim","Berlin","Munich","Vienna","Prague","Warsaw","Kraków","Poland","Zurich","Zermatt","Lake Geneva","Engadine","Bernese Oberland","Ticino","Valais","Andermatt","Lucerne","Lake Lucerne","Lausanne","Verbier","Crans-Montana","Bad Ragaz","Interlaken","Bern","Lugano","Ascona","Engelberg","Vals","Chamonix","Courchevel","Megève","Chantilly","Provence","Marseille","Bordeaux","Nice","Athens","Dubrovnik","Pelješac","Halkidiki","Monemvasia","Peloponnese","Split","Rovinj","Lake Bled","Portorož","Kranjska Gora","Otočec","Slovenia","Julian Alps","Budapest","Istanbul","Geneva","Lyon", "Porto Heli", "Costa Navarino", "Monaco", "St-Tropez", "Antibes", "Champagne", "Versailles", "Bürgenstock", "Basel", "St Moritz", "Gstaad", "Baden-Baden", "Marbella", "Puglia"],
+  "continental-europe": ["Azores","Greek Islands","Ionian Islands","Dodecanese","Burgundy","Umbria","Scottish Highlands","Cotswolds","Cyclades","Balearics","Corsica","Canary Islands","Aeolian Islands","French Riviera","Oslo","Stockholm","Helsinki","Bodrum","Marmaris","Cappadocia","Turquoise Coast","Paris","Rome","Florence","Venice","Milan","Naples","Sorrento","Positano","Amalfi","Ravello","Amalfi Coast","Tuscany","Siena","Lucca","San Gimignano","Montalcino","Lake Como","Lake Garda","Dolomites","Cinque Terre","Pisa","Madrid","Barcelona","Seville","Granada","San Sebastián","La Rioja","Córdoba, Spain","Lisbon","Porto","Sintra","Cascais","Óbidos","Comporta","Évora","Alentejo","Algarve","Faro","Douro Valley","Portugal","Amsterdam","Brussels","Antwerp","Copenhagen","Trondheim","Berlin","Munich","Vienna","Prague","Warsaw","Kraków","Poland","Zurich","Zermatt","Lake Geneva","Engadine","Bernese Oberland","Ticino","Valais","Andermatt","Lucerne","Lake Lucerne","Lausanne","Verbier","Crans-Montana","Bad Ragaz","Interlaken","Bern","Lugano","Lake Lugano","Ascona","Lake Maggiore","Engelberg","Vals","Chamonix","Courchevel","Megève","Chantilly","Provence","Marseille","Bordeaux","Nice","Athens","Dubrovnik","Pelješac","Halkidiki","Monemvasia","Peloponnese","Split","Rovinj","Lake Bled","Portorož","Kranjska Gora","Otočec","Slovenia","Julian Alps","Budapest","Istanbul","Geneva","Lyon", "Porto Heli", "Costa Navarino", "Monaco", "St-Tropez", "Antibes", "Champagne", "Versailles", "Bürgenstock", "Basel", "St Moritz", "Gstaad", "Baden-Baden", "Marbella", "Puglia"],
   "britain": ["London","Edinburgh","St Andrews","Lytham St Annes","Cotswolds","Oxford","Henley-on-Thames","Ascot","Somerset","Bath","Windsor","Berkshire","New Forest","Hampshire","Sussex","Surrey","Cornwall","Devon","Lake District","Yorkshire","Gleneagles","Braemar","Loch Lomond","Glasgow","Scottish Highlands","Wales","Scotland","England","Manchester","Inverness","Aberdeen"],
   "ireland": ["Dublin","Ireland","Belfast","Northern Ireland"],
   "sicily": ["Palermo","Taormina","Agrigento","Sciacca","Noto","Mount Etna","Syracuse"],
@@ -13156,8 +13171,8 @@ const ZONE = {
   "galapagos": ["Galápagos"],
   "colombia": ["Cartagena","Barú","Bogotá","Medellín","Coffee Country","Antioquia","Tayrona"],
   "brazil": ["Rio de Janeiro","São Paulo","Trancoso","Salvador","Iguaçu Falls","Fernando de Noronha","Santa Catarina","Alagoas","Angra dos Reis","Porto Feliz","Brazilian Amazon","Pantanal","Lençóis Maranhenses","Paraty","Vale dos Vinhedos"],
-  "argentina": ["Buenos Aires","Mendoza","Uco Valley","Iguazú","El Calafate","El Chaltén","Bariloche","Villa La Angostura","Salta","Jujuy","Córdoba","Pampas","Ushuaia"],
-  "chile": ["Santiago","Atacama","Torres del Paine","Puerto Natales","Chilean Wine Country","Puerto Varas","Futangue","Chiloé","Elqui Valley","Valparaíso","Zapallar","Portillo"],
+  "argentina": ["Buenos Aires","Mendoza","Uco Valley","Iguazú","El Calafate","El Chaltén","Bariloche","Lake Nahuel Huapi","Villa La Angostura","Salta","Jujuy","Córdoba","Pampas","Ushuaia"],
+  "chile": ["Santiago","Atacama","Torres del Paine","Puerto Natales","Chilean Wine Country","Puerto Varas","Lake Llanquihue","Futangue","Chiloé","Elqui Valley","Valparaíso","Zapallar","Portillo"],
   // Rapa Nui is 3,700 km off the Chilean coast — its own zone, or the app will treat it as a drive.
   "rapa-nui": ["Easter Island"],
   "qatar": ["Doha"],
@@ -13184,7 +13199,7 @@ const ZONE = {
   "bali": ["Bali"],
   "maldives": ["Maldives"],
   "australia": ["Sydney", "Uluru"],
-  "new-zealand": ["Queenstown", "Taupo", "Bay of Islands", "Hawke's Bay"],
+  "new-zealand": ["Queenstown","Lake Wakatipu", "Taupo", "Bay of Islands", "Hawke's Bay"],
 };
 const ZONE_OF = {};
 Object.entries(ZONE).forEach(([z, list]) => list.forEach((pl) => { ZONE_OF[pl.toLowerCase()] = z; }));
@@ -13251,7 +13266,7 @@ const COORDS = {
   "Lisbon": [38.72,-9.14], "Porto": [41.15,-8.61], "Sintra": [38.80,-9.39], "Cascais": [38.70,-9.42], "Óbidos": [39.36,-9.16],
   "Comporta": [38.38,-8.78], "Évora": [38.57,-7.91], "Alentejo": [38.57,-7.91], "Algarve": [37.09,-8.25], "Faro": [37.02,-7.93], "Douro Valley": [41.16,-7.79], "Portugal": [39.40,-8.22],
   "Amsterdam": [52.37,4.90], "Copenhagen": [55.68,12.57], "Brussels": [50.85,4.35], "Antwerp": [51.22,4.40], "Berlin": [52.52,13.40], "Munich": [48.14,11.58], "Vienna": [48.21,16.37], "Prague": [50.08,14.44], "Warsaw": [52.23,21.01], "Kraków": [50.06,19.94], "Poland": [52.00,19.50],
-  "Zurich": [47.38,8.54], "Zermatt": [46.02,7.75], "Andermatt": [46.63,8.59], "Lake Geneva": [46.45,6.55], "Engadine": [46.50,9.84], "Bernese Oberland": [46.60,7.70], "Ticino": [46.10,8.90], "Valais": [46.20,7.50], "Lucerne": [47.05,8.31], "Lake Lucerne": [47.01,8.48], "Lausanne": [46.52,6.63], "Verbier": [46.10,7.23], "Crans-Montana": [46.31,7.48], "Bad Ragaz": [47.00,9.50], "Interlaken": [46.69,7.86], "Bern": [46.95,7.45], "Lugano": [46.00,8.95], "Ascona": [46.16,8.77], "Engelberg": [46.82,8.40], "Vals": [46.62,9.18], "Chamonix": [45.92,6.87], "Courchevel": [45.41,6.63], "Provence": [43.93,5.05],
+  "Zurich": [47.38,8.54], "Zermatt": [46.02,7.75], "Andermatt": [46.63,8.59], "Lake Geneva": [46.45,6.55], "Lake Garda": [45.69,10.66], "Lake Lugano": [46.00,8.95], "Lake Maggiore": [46.16,8.77], "Lake Wakatipu": [-45.03,168.66], "Lake Nahuel Huapi": [-41.05,-71.45], "Lake Llanquihue": [-41.32,-72.99], "Engadine": [46.50,9.84], "Bernese Oberland": [46.60,7.70], "Ticino": [46.10,8.90], "Valais": [46.20,7.50], "Lucerne": [47.05,8.31], "Lake Lucerne": [47.01,8.48], "Lausanne": [46.52,6.63], "Verbier": [46.10,7.23], "Crans-Montana": [46.31,7.48], "Bad Ragaz": [47.00,9.50], "Interlaken": [46.69,7.86], "Bern": [46.95,7.45], "Lugano": [46.00,8.95], "Ascona": [46.16,8.77], "Engelberg": [46.82,8.40], "Vals": [46.62,9.18], "Chamonix": [45.92,6.87], "Courchevel": [45.41,6.63], "Provence": [43.93,5.05],
   "Marseille": [43.30,5.37], "Bordeaux": [44.84,-0.58], "Nice": [43.70,7.27], "French Riviera": [43.70,7.26],
   "Burgundy": [47.02,4.84], "Umbria": [43.11,12.39], "Scottish Highlands": [57.48,-4.22],
   // ROUTE TOWNS. Not destinations we sell — places with award-winning tables that sit on the roads
@@ -13832,6 +13847,8 @@ const fmtOr = (n) => (n == null || isNaN(n) ? "on request" : fmt(n));
 // Common ways a city gets typed → the canonical key our data is filed under. Keeps "NYC",
 // "New York", "New York, NY" all resolving to "New York City", and the like.
 const CITY_ALIASES = {
+  // M1169 — the lakes by the names people type, including the local ones.
+  "lago di como": "Lake Como", "lago di garda": "Lake Garda", "lago maggiore": "Lake Maggiore", "lago di lugano": "Lake Lugano", "lac leman": "Lake Geneva", "lac l\u00e9man": "Lake Geneva", "lake leman": "Lake Geneva", "vierwaldstattersee": "Lake Lucerne", "vierwaldst\u00e4ttersee": "Lake Lucerne", "lake zurich": "Zurich", "lake z\u00fcrich": "Zurich", "zurichsee": "Zurich", "lake pichola": "Udaipur", "lake taupo": "Taupo", "lago nahuel huapi": "Lake Nahuel Huapi", "nahuel huapi": "Lake Nahuel Huapi", "lago llanquihue": "Lake Llanquihue", "wakatipu": "Lake Wakatipu",
   "oxfordshire": "Cotswolds", "woodstock": "Cotswolds", "great tew": "Cotswolds", "southrop": "Cotswolds", "broadway": "Cotswolds", "broadway, cotswolds": "Cotswolds", "the cotswolds": "Cotswolds",
   "israel": "Tel Aviv", "jaffa": "Tel Aviv", "herzliya marina": "Herzliya", "herzliya pituach": "Herzliya", "shaharut": "Negev Desert", "negev": "Negev Desert", "arava": "Negev Desert", "the negev": "Negev Desert",
   "kuwait": "Kuwait City", "salmiya": "Kuwait City", "al rai": "Kuwait City", "the avenues kuwait": "Kuwait City",
@@ -19442,7 +19459,7 @@ const CITY_COUNTRY = {
   "Sintra": "Portugal", "Cascais": "Portugal", "Porto": "Portugal", "Algarve": "Portugal", "Alentejo": "Portugal",
   "Meg\u00e8ve": "France", "Chamonix": "France", "Chantilly": "France", "Cannes": "France", "Loire Valley": "France",
   "Civita di Bagnoregio": "Italy", "Modena": "Italy", "Siena": "Italy",
-  "Lucerne": "Switzerland", "Lake Lucerne": "Switzerland", "Lausanne": "Switzerland", "Bad Ragaz": "Switzerland", "Interlaken": "Switzerland", "Bern": "Switzerland", "Lugano": "Switzerland", "Ascona": "Switzerland", "Engelberg": "Switzerland", "Vals": "Switzerland",
+  "Lucerne": "Switzerland", "Lake Lucerne": "Switzerland", "Lake Lugano": "Switzerland", "Lake Maggiore": "Switzerland", "Lake Garda": "Italy", "Lake Nahuel Huapi": "Argentina", "Lake Llanquihue": "Chile", "Lausanne": "Switzerland", "Bad Ragaz": "Switzerland", "Interlaken": "Switzerland", "Bern": "Switzerland", "Lugano": "Switzerland", "Ascona": "Switzerland", "Engelberg": "Switzerland", "Vals": "Switzerland",
   "Seville": "Spain", "Granada": "Spain", "C\u00f3rdoba, Spain": "Spain", "San Sebasti\u00e1n": "Spain", "La Rioja": "Spain",
   "Jos\u00e9 Ignacio": "Uruguay",
   "C\u00f3rdoba": "Argentina",
@@ -25109,7 +25126,7 @@ function isSight(m) {
 // THE IN-TOWN RADIUS. Six miles by default; wider for the cities that sprawl. A rule with a short
 // table of exceptions, not a list of places — add a city here the day its "in town" is bigger.
 const SPRAWL_MI = { "Los Angeles": 15, "Beverly Hills": 15, "Houston": 15, "Dallas": 12, "Atlanta": 12, "Miami": 12, "Phoenix": 15, "Scottsdale": 12, "Tokyo": 12, "Sydney": 12, "Mexico City": 12, "S\u00e3o Paulo": 12, "Rio de Janeiro": 10, "Buenos Aires": 10, "Johannesburg": 12, "Cape Town": 10, "Dubai": 12, "Riyadh": 12, "Shanghai": 12, "Beijing": 12, "Bangkok": 10, "Istanbul": 10, "Moscow": 10, "London": 8, "Paris": 8, "Berlin": 8, "Rome": 8, "Madrid": 8, "Chicago": 10, "New York City": 8, "Toronto": 10, "Montreal": 8, "Las Vegas": 10, "Orlando": 12 };
-const REGION_MI = { "Napa Valley": 30, "Sonoma": 30, "Sonoma County": 35, "Douro Valley": 45, "Tuscany": 60, "Chianti": 25, "Val d\u2019Orcia": 25, "Piedmont": 40, "Langhe": 25, "Loire Valley": 70, "Provence": 60, "Luberon": 25, "Burgundy": 50, "Champagne": 40, "Bordeaux": 40, "Alsace": 40, "Cotswolds": 30, "Lake District": 30, "Scottish Highlands": 90, "Amalfi Coast": 25, "Dolomites": 40, "Lake Como": 25, "Lake Garda": 25, "Lake Lucerne": 20, "Lake Geneva": 40, "Somerset": 40, "Berkshire": 30, "New Forest": 20, "Hampshire": 40, "Sussex": 40, "Surrey": 30, "Cornwall": 80, "Devon": 60, "Yorkshire": 60, "Wales": 120, "Scotland": 200, "Iceland": 250, "Poland": 250, "Malta": 20, "Turquoise Coast": 80, "Cappadocia": 25, "Atlas Mountains": 40, "Slovenia": 100, "Julian Alps": 40, "Reykjanes Peninsula": 25, "South Iceland": 80, "North Iceland": 100, "England": 250, "Northern Ireland": 80, "Engadine": 30, "Bernese Oberland": 50, "Ticino": 40, "Valais": 70, "Hamptons": 30, "Berkshires": 35, "Hudson Valley": 50, "Algarve": 50, "Alentejo": 60, "Mendoza": 40, "Valle de Uco": 30, "Barossa Valley": 25, "Hunter Valley": 30, "Margaret River": 40, "Stellenbosch": 20, "Cape Winelands": 35, "Marlborough": 30, "Central Otago": 50, "Okanagan": 50, "Willamette Valley": 40, "Paso Robles": 25, "Santa Barbara Wine Country": 35, "Greek Islands": 60, "Peloponnese": 120, "Halkidiki": 40, "Cyclades": 60, "Sicily": 100, "Sardinia": 90, "Corsica": 70, "Mallorca": 40, "Ibiza": 25, "Bali": 40, "Maldives": 120, "Pampas": 60, "Patagonia": 150, "Galápagos": 120, "Serengeti": 120, "Okavango Delta": 80, "Kruger": 100, "Costa Brava": 40, "Riviera Maya": 50, "Big Sur": 40, "Jackson Hole": 30, "Aspen": 20, "Vail": 20 };
+const REGION_MI = { "Napa Valley": 30, "Sonoma": 30, "Sonoma County": 35, "Douro Valley": 45, "Tuscany": 60, "Chianti": 25, "Val d\u2019Orcia": 25, "Piedmont": 40, "Langhe": 25, "Loire Valley": 70, "Provence": 60, "Luberon": 25, "Burgundy": 50, "Champagne": 40, "Bordeaux": 40, "Alsace": 40, "Cotswolds": 30, "Lake District": 30, "Scottish Highlands": 90, "Amalfi Coast": 25, "Dolomites": 40, "Lake Como": 25, "Lake Garda": 25, "Lake Lucerne": 20, "Lake Geneva": 40, "Lake Lugano": 20, "Lake Maggiore": 25, "Lake Wakatipu": 40, "Lake Nahuel Huapi": 60, "Lake Llanquihue": 30, "Somerset": 40, "Berkshire": 30, "New Forest": 20, "Hampshire": 40, "Sussex": 40, "Surrey": 30, "Cornwall": 80, "Devon": 60, "Yorkshire": 60, "Wales": 120, "Scotland": 200, "Iceland": 250, "Poland": 250, "Malta": 20, "Turquoise Coast": 80, "Cappadocia": 25, "Atlas Mountains": 40, "Slovenia": 100, "Julian Alps": 40, "Reykjanes Peninsula": 25, "South Iceland": 80, "North Iceland": 100, "England": 250, "Northern Ireland": 80, "Engadine": 30, "Bernese Oberland": 50, "Ticino": 40, "Valais": 70, "Hamptons": 30, "Berkshires": 35, "Hudson Valley": 50, "Algarve": 50, "Alentejo": 60, "Mendoza": 40, "Valle de Uco": 30, "Barossa Valley": 25, "Hunter Valley": 30, "Margaret River": 40, "Stellenbosch": 20, "Cape Winelands": 35, "Marlborough": 30, "Central Otago": 50, "Okanagan": 50, "Willamette Valley": 40, "Paso Robles": 25, "Santa Barbara Wine Country": 35, "Greek Islands": 60, "Peloponnese": 120, "Halkidiki": 40, "Cyclades": 60, "Sicily": 100, "Sardinia": 90, "Corsica": 70, "Mallorca": 40, "Ibiza": 25, "Bali": 40, "Maldives": 120, "Pampas": 60, "Patagonia": 150, "Galápagos": 120, "Serengeti": 120, "Okavango Delta": 80, "Kruger": 100, "Costa Brava": 40, "Riviera Maya": 50, "Big Sur": 40, "Jackson Hole": 30, "Aspen": 20, "Vail": 20 };
 function inTownRadiusMi(city) {
   const b = dnrm(bareCity(city || ""));
   const r = Object.keys(REGION_MI).find((c) => dnrm(c) === b || sameCity(c, city)); if (r) return REGION_MI[r];   // a region's in-town is the region
