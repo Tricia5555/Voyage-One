@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1170";
+const BUILD = "M1172";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -13205,6 +13205,11 @@ const ZONE = {
 const ZONE_OF = {};
 Object.entries(ZONE).forEach(([z, list]) => list.forEach((pl) => { ZONE_OF[pl.toLowerCase()] = z; }));
 function zoneOf(place) { const k = resolvePlace(place); return k ? ZONE_OF[k.toLowerCase()] || null : null; }
+// M1172 (31 Dec 2026, Tricia): "We should know if the person is flying within Europe and should show those when
+// appropriate." A leg is within Europe when BOTH ends sit in a European zone. An end whose zone is not known is
+// not called European: the link is for a leg we can place, never a guess.
+const EUROPE_ZONES = new Set(["continental-europe", "britain", "ireland", "iceland", "arctic-europe", "sicily", "sardinia", "capri", "vulcano", "malta", "corsica", "mallorca", "ibiza", "madeira", "tenerife", "santorini", "mykonos", "crete", "rhodes", "kea", "hvar", "mali-losinj", "dugi-otok"]);
+function withinEurope(a, b) { const za = zoneOf(a), zb = zoneOf(b); return !!(za && zb && EUROPE_ZONES.has(za) && EUROPE_ZONES.has(zb)); }
 const COORDS = {
   "Miami": [25.77,-80.19], "New York City": [40.71,-74.01], "Los Angeles": [34.05,-118.24], "San Francisco": [37.77,-122.42],
   "Civita di Bagnoregio": [42.6277,12.1130], "Orvieto": [42.7186,12.1108],
@@ -21699,17 +21704,13 @@ function FlightPicker({ from, to, pick, upd, date, pax, found }) {
         worse one while looking complete. Deliberately says nothing about which routes or which
         continent: we cannot see Delta at all, so any claim about where they win would be a
         guess, and the traveller is better placed to judge than we are. */}
-    <div style={{ fontSize: 13.5, color: t.inkSoft, lineHeight: 1.5, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${t.line}` }}>
-      Delta is not among the airlines we can currently price — and on many routes they fly the best, or only, nonstop. Check them directly for this exact route:
-      <button onClick={() => setDeltaOpen(true)} style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 8, padding: "6px 12px", borderRadius: 999, border: `1px solid ${t.pine}`, background: t.mist, color: t.ink, fontSize: 11.5, fontWeight: 500, cursor: "pointer" }}><Plane size={12} /> Check Delta · {flyFromLabel(from)} → {bareCity(to)}</button>
-    </div>
-    <div style={{ fontSize: 13.5, color: t.inkSoft, lineHeight: 1.5, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${t.line}` }}>
-      Emirates isn't in our fare feed either — but for First-class suites and routes like JFK↔Milan, they're worth checking directly:
-      <button onClick={() => setEmiratesOpen(true)} style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 8, padding: "6px 12px", borderRadius: 999, border: `1px solid ${t.pine}`, background: t.mist, color: t.ink, fontSize: 11.5, fontWeight: 500, cursor: "pointer" }}><Plane size={12} /> Check Emirates · {flyFromLabel(from)} → {bareCity(to)}</button>
-    </div>
-    <div style={{ fontSize: 13.5, color: t.inkSoft, lineHeight: 1.5, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${t.line}` }}>
-      Flying within Europe? Regional and low-cost carriers (ITA, easyJet, Ryanair, Vueling) fly many direct routes we can't price — often a nonstop where we'd otherwise connect. See every direct option:
-      <a href={directFlightsUrl(from, to, date)} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 8, padding: "6px 12px", borderRadius: 999, border: `1px solid ${t.pine}`, background: t.mist, color: t.ink, fontSize: 11.5, fontWeight: 500, cursor: "pointer", textDecoration: "none" }}><Plane size={12} /> All direct flights · {flyFromLabel(from)} → {bareCity(to)} ↗</a>
+    {/* M1171 (31 Dec 2026, Tricia): "The verbiage surrounding Delta and Emirates is just too much ... two dark
+        green tabs that simply say 'check Delta directly', 'Check Emirates directly'." The sentences are gone; the
+        two buttons open the same panels as before. */}
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 12, paddingTop: 12, borderTop: `1px solid ${t.line}` }}>
+      <button onClick={() => setDeltaOpen(true)} style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 18px", borderRadius: 999, border: "none", background: t.pine, color: t.paper, fontSize: 14, fontWeight: 600, cursor: "pointer" }}><Plane size={14} /> Check Delta directly</button>
+      <button onClick={() => setEmiratesOpen(true)} style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 18px", borderRadius: 999, border: "none", background: t.pine, color: t.paper, fontSize: 14, fontWeight: 600, cursor: "pointer" }}><Plane size={14} /> Check Emirates directly</button>
+      {withinEurope(from, to) ? <a href={directFlightsUrl(from, to, date)} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 18px", borderRadius: 999, background: t.pine, color: t.paper, fontSize: 14, fontWeight: 600, textDecoration: "none" }}><Plane size={14} /> See all direct flights ↗</a> : null}
     </div>
     {false && launched && !deltaOpen && !emiratesOpen && (<button
       onClick={() => (launched === "delta" ? setDeltaOpen(true) : setEmiratesOpen(true))}
