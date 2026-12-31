@@ -73,7 +73,7 @@ body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area
 // 2026 because the label lived in the footer JSX and nobody touched it; the builds in that
 // stretch were labelled M273–M298 in conversation, against a file that already said M319. From
 // here the number in the conversation and the number on the screen are the same thing.
-const BUILD = "M1172";
+const BUILD = "M1174";
 try { window.__VO_BUILD = BUILD; } catch (e) {}   // M1062: the error reporter in <head> reads the build label from here
 
 import { createRoot } from "react-dom/client";
@@ -25742,8 +25742,6 @@ function HubPanel({ from, city, date, pick, upd }) {
         // now only appears where the distance actually implies one, and otherwise we say nothing
         // about arrival time rather than guess at it.
         if (pick.flight && pick.flight.arrive) return `Your flight lands ${pick.flight.arrive}. On one ticket your bags go through and the connection is the airline\u2019s to make; booked separately, allow ninety minutes to collect them and check in again. Then:`;
-        const far = distanceKm(from, city);
-        if (far != null && far >= 4500) return "An overnight lands about 09:00. On one ticket your bags go through; booked separately, allow ninety minutes to collect them and check in again. Then:";
         return "On one ticket your bags go through; booked separately, allow ninety minutes. Then:";
       })()}</div>
       {onward.map((o) => { const on = pick.onward && pick.onward.mode === o.mode; const isRec = rec && rec.pick.mode === o.mode;
@@ -27274,10 +27272,11 @@ function departTime(from, to) {
   // flight we know nothing about.
   const km = distanceKm(from, to);
   if (km == null || km < LONGHAUL_MIN_KM) return null;
-  const out = isUS(to) && !isUS(from);   // heading back to the States: almost always morning
-  const away = isUS(from) && !isUS(to);  // heading over: almost always an evening redeye
-  if (out) return { time: "10:30", note: "Transatlantic services back to the States leave in the morning — you are at the airport by 08:00." };
-  if (away) return { time: "19:45", note: "The eastbound is an evening departure — you sleep on the plane, badly, and land at breakfast." };
+  // M1174 (31 Dec 2026, Tricia: "yes"): the flight home is no longer called a morning departure either. Every use
+  // of this function already lets a chosen flight's real time win, and falls quiet when there is none.
+  // M1173 (31 Dec 2026, Tricia): the flight over is no longer called an evening departure. "You tell the client
+  // that the flight from NYC to London Heathrow is a night flight. There are multiple am flights." Until a flight
+  // is chosen we do not know when it leaves, so we say nothing and print no estimated time.
   return null;
 }
 function minsBetweenClock(a, b) { const [ah, am] = a.split(":").map(Number); const [bh, bm] = b.split(":").map(Number); return (bh * 60 + bm) - (ah * 60 + am); }
@@ -27492,11 +27491,12 @@ function buildReview(p, sch) {
     //    air" option that does not exist for Florence. The arrival chain on the leg itself now
     //    says exactly when you land, where, and how you reach the city — from the real flight.
     // 3. A long transfer straight off a redeye.
-    if (longHaul && gw && !sameCity(gw.air, d.city)) {
+    const flo = (d.pick && d.pick.flight) || null;   // M1173: only a flight actually chosen, and only one that lands the next day
+    if (longHaul && gw && !sameCity(gw.air, d.city) && flo && flo.chosen && flo.dayOffset > 0) {
       const dr = driveEstimate(gw.air, d.city);
       if (dr && dr.km / 72 > 1.2) {
         add("note", `A ${dr.label} transfer on no sleep`,
-          `You land at ${gw.air} around 09:00 after an overnight, then it is ${dr.label} to ${d.city}. Doable, but it is not a day you will get anything else out of. Have someone else drive it, and do not book anything for that evening you would be sad to sleep through.`);
+          `You land at ${gw.air}${flo.arrive ? " at " + flo.arrive : ""} after an overnight flight, then it is ${dr.label} to ${d.city}. Doable, but it is not a day you will get anything else out of. Have someone else drive it, and do not book anything for that evening you would be sad to sleep through.`);
       }
     }
 
